@@ -1,6 +1,6 @@
 {
   "version": "2.0.0",
-  "updated_at": "2026-11-26T22:17:40Z",
+  "updated_at": "2026-11-28T20:45:26Z",
   "categories": [
     "Utility",
     "System",
@@ -10,6 +10,7 @@
     "Developer"
   ],
   "spotlight": [
+    "com_oparada_BallistaWeather",
     "com_oparada_MusicAssistant",
     "com_oparada_DiscordSC",
     "com_oparada_AppLauncher",
@@ -60,6 +61,96 @@
       "rating": null,
       "rating_count": 0,
       "added_at": "2026-11-26T20:45:38Z"
+    },
+    {
+      "id": "com_oparada_BallistaWeather",
+      "name": "Ballista Weather",
+      "author": "oparada1988",
+      "license": "GPL-3.0-or-later",
+      "version": "1.0.0",
+      "runtime": "ballista",
+      "min_ballista_version": "0.1.0",
+      "category": "Utility",
+      "tags": [
+        "Weather",
+        "Utility",
+        "Dashboard",
+        "Native Rust"
+      ],
+      "short_description": "Zero-API-key native Rust weather suite with live conditions, 7-day forecast, AQI, UV & daylight arc, and wind/rain radar.",
+      "description": "A flagship native Rust weather suite built specifically for Ballista with crisp anti-aliased vector graphics on LCD keys and Stream Deck + touchscreens.\n\nIncludes Current Weather with 24-hour dial scrubbing, 7-day Multi-Day Forecast, Air Quality (US/EU AQI and 7 individual pollutants), UV Index & Solar Daylight Arc, and Wind Compass & Rain Radar. Powered by Open-Meteo with zero API keys required and automatic location detection.",
+      "github_url": "https://github.com/oparada1988/Ballista-Weather",
+      "download_url": "https://github.com/oparada1988/Ballista-Weather/releases/download/v1.0.0/Ballista-Weather-v1.0.0.zip",
+      "icon": "https://raw.githubusercontent.com/oparada1988/Ballista-Weather/main/assets/icon.png",
+      "thumbnail": "https://raw.githubusercontent.com/oparada1988/Ballista-Weather/main/assets/thumbnail.png",
+      "screenshots": [
+        "https://raw.githubusercontent.com/oparada1988/Ballista-Weather/main/store/screenshots/01-overview.png",
+        "https://raw.githubusercontent.com/oparada1988/Ballista-Weather/main/store/screenshots/02-dials-touchscreen.png",
+        "https://raw.githubusercontent.com/oparada1988/Ballista-Weather/main/store/screenshots/03-themes-details.png"
+      ],
+      "surfaces": [
+        "keys",
+        "dials",
+        "touchscreen"
+      ],
+      "compatible_devices": [
+        "StreamDeckPlus",
+        "StreamDeckPlusXL",
+        "StreamDeckXL",
+        "StreamDeckMK2",
+        "StreamDeckMini",
+        "StreamDeckNeo"
+      ],
+      "actions": [
+        {
+          "name": "Current Weather",
+          "description": "Live conditions, hourly temperature curve, atmospheric details, and 24h dial scrubber",
+          "surfaces": [
+            "keys",
+            "dials",
+            "touchscreen"
+          ]
+        },
+        {
+          "name": "Multi-Day Forecast",
+          "description": "3-day overview and interactive 7-day outlook with high/low temps and rain chance",
+          "surfaces": [
+            "keys",
+            "dials",
+            "touchscreen"
+          ]
+        },
+        {
+          "name": "Air Quality (AQI)",
+          "description": "US & European AQI plus PM2.5, PM10, O3, NO2, SO2, CO, and CO2 with severity gauge",
+          "surfaces": [
+            "keys",
+            "dials",
+            "touchscreen"
+          ]
+        },
+        {
+          "name": "UV Index & Daylight",
+          "description": "Live UV index gauge, hourly UV curve, and sunrise/sunset solar daylight arc",
+          "surfaces": [
+            "keys",
+            "dials",
+            "touchscreen"
+          ]
+        },
+        {
+          "name": "Wind & Rain",
+          "description": "Directional wind compass rose, gusts, upcoming rain probability bars, and barometer trend",
+          "surfaces": [
+            "keys",
+            "dials",
+            "touchscreen"
+          ]
+        }
+      ],
+      "rating": null,
+      "rating_count": 0,
+      "added_at": "2026-11-28T20:45:18Z"
     },
     {
       "id": "com_oparada_DiscordSC",
