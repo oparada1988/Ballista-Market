@@ -153,16 +153,8 @@ fn main() {
 
         match cmd.cmd.as_str() {
             "init_plugin" => {
-                let icon_or = |file: &str, sym: &str| {
-                    if let Some(p) = resolve_asset(&plugin_dir, file) {
-                        (p, String::new())
-                    } else {
-                        (String::new(), sym.to_string())
-                    }
-                };
-                let (c_path, c_sym) = icon_or("counter.png", "list-add-symbolic");
-                let (q_path, q_sym) = icon_or("quick_action.png", "system-run-symbolic");
-
+                // Ballista Plugin Standard: always use monochrome symbolic icons in the Actions sidebar
+                // (Freedesktop `-symbolic` names or custom `*-symbolic.svg` files).
                 emitter.emit(&BridgeEvent::PluginInitialized {
                     plugin_id: PLUGIN_ID.to_string(),
                     plugin_name: PLUGIN_NAME.to_string(),
@@ -173,8 +165,8 @@ fn main() {
                         BridgeActionMeta {
                             action_id: format!("{PLUGIN_ID}::CounterAction"),
                             action_name: "Counter".into(),
-                            icon_path: c_path,
-                            icon_name: c_sym,
+                            icon_path: String::new(),
+                            icon_name: "list-add-symbolic".into(),
                             supports_key: true,
                             supports_dial: true,
                             supports_touchscreen: true,
@@ -182,8 +174,8 @@ fn main() {
                         BridgeActionMeta {
                             action_id: format!("{PLUGIN_ID}::QuickAction"),
                             action_name: "Quick Action".into(),
-                            icon_path: q_path,
-                            icon_name: q_sym,
+                            icon_path: String::new(),
+                            icon_name: "system-run-symbolic".into(),
                             supports_key: true,
                             supports_dial: false,
                             supports_touchscreen: false,

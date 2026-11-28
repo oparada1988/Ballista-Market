@@ -57,7 +57,11 @@ Add crisp storefront assets to your plugin repository:
 | **Plugin Icon** | `assets/icon.png` | `512 × 512 px` *(min `256 × 256`)* | `1:1` |
 | **Spotlight Banner** | `assets/thumbnail.png` | `1168 × 420 px` *(or `584 × 210`)* | `~2.78:1` |
 | **Screenshots (up to 6)** | `store/screenshots/01-*.png` | `1920 × 1080 px` *(or `1280 × 720`)* | `16:9` |
-| **Action Icons** | `assets/<action>.png` | `512 × 512 px` *(min `144 × 144`)* | `1:1` |
+| **Sidebar Action Icons** | Freedesktop `*-symbolic` name or `assets/*-symbolic.svg` | `16 × 16` monochrome vector | `1:1` |
+| **Hardware Key Artwork** *(optional)* | `assets/<action>.png` | `144 × 144 px` *(rendered onto physical LCD keys)* | `1:1` |
+
+> **Action Icon Rule — Use Symbolic Icons in the Sidebar:**
+> All actions appearing in Ballista's right-hand Actions sidebar must use monochrome symbolic icons (standard Freedesktop `-symbolic` icon names such as `media-playback-start-symbolic`, `weather-few-clouds-symbolic`, or custom monochrome `*-symbolic.svg` files). This keeps the sidebar visually uniform with Ballista's built-in actions and automatically adapts to Midnight Dark, System Dark, and System Light themes. Keep full-color artwork for the Store icon/banner and the rendered Stream Deck keys/dials.
 
 > **Important — Use Direct Raw Image URLs:**
 > Always link images with `https://raw.githubusercontent.com/<user>/<repo>/main/...` — **not** `https://github.com/<user>/<repo>/blob/main/...` (which returns an HTML web page instead of a PNG/WebP image).
