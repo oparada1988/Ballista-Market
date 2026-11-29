@@ -20,7 +20,10 @@
   "download_url": "https://github.com/oparada1988/OBS-Ballista/releases/download/v1.0.0/Ballista-OBS-v1.0.0.zip",
   "icon": "https://raw.githubusercontent.com/oparada1988/OBS-Ballista/main/assets/icon.png",
   "thumbnail": "https://raw.githubusercontent.com/oparada1988/OBS-Ballista/main/assets/thumbnail.png",
-  "screenshots": [],
+  "screenshots": [
+    "https://raw.githubusercontent.com/oparada1988/OBS-Ballista/main/store/screenshots/01-keys.png",
+    "https://raw.githubusercontent.com/oparada1988/OBS-Ballista/main/store/screenshots/02-dials.png"
+  ],
   "surfaces": [
     "keys",
     "dials",
