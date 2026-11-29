@@ -1,0 +1,116 @@
+{
+  "id": "com_oparada_BallistaOBS",
+  "name": "OBS Studio",
+  "author": "oparada1988",
+  "license": "GPL-3.0-or-later",
+  "version": "1.0.0",
+  "runtime": "ballista",
+  "min_ballista_version": "0.1.0",
+  "category": "Streaming",
+  "tags": [
+    "Streaming",
+    "OBS",
+    "Audio",
+    "VU Meter",
+    "Native Rust"
+  ],
+  "short_description": "Flagship native Rust OBS Studio suite with 30 FPS live dial VU meters, symbolic keys, 2-state custom icons, and full obs-websocket v5 control.",
+  "description": "A flagship native Rust OBS Studio control suite built specifically for Ballista over built-in obs-websocket v5 — zero extra OBS plugins required.\n\nFeatures pure #000000 black LCD keys with borderless active accent washes, real monochrome symbolic icons, full 2-state per-key custom icon support, 30 FPS Stream Deck + stereo dial VU meters (Smooth Stereo Bars and Segmented LED Console with floating peak hold and muted-mic activity alerts), live Ballista accent color sync on scenes, source visibility with nested groups, animated Stream/Record/Chapter/Replay/VirtualCam controls with long-press safety, Studio Mode & transitions, media scrubbing, live filter parameter dials, screenshots, and real-time OBS performance stats.",
+  "github_url": "https://github.com/oparada1988/OBS-Ballista",
+  "download_url": "https://github.com/oparada1988/OBS-Ballista/releases/download/v1.0.0/Ballista-OBS-v1.0.0.zip",
+  "icon": "https://raw.githubusercontent.com/oparada1988/OBS-Ballista/main/assets/icon.png",
+  "thumbnail": "https://raw.githubusercontent.com/oparada1988/OBS-Ballista/main/assets/thumbnail.png",
+  "screenshots": [],
+  "surfaces": [
+    "keys",
+    "dials",
+    "touchscreen"
+  ],
+  "compatible_devices": [
+    "StreamDeckPlus",
+    "StreamDeckPlusXL",
+    "StreamDeckXL",
+    "StreamDeckMK2",
+    "StreamDeckMini",
+    "StreamDeckNeo"
+  ],
+  "actions": [
+    {
+      "name": "Source Audio",
+      "description": "Clean mute/PTM/PTT/monitor control on keys and 30 FPS interactive stereo VU mixer strip (Smooth Stereo Bars or Segmented LED Console) on dials",
+      "surfaces": ["keys", "dials", "touchscreen"]
+    },
+    {
+      "name": "Scene",
+      "description": "Switch Program or Preview scenes with live Ballista accent sync, optional live thumbnails, and dial scene scrubbing",
+      "surfaces": ["keys", "dials", "touchscreen"]
+    },
+    {
+      "name": "Source Visibility",
+      "description": "Show, hide, or toggle sources and nested group items in any scene with automatic rename tracking",
+      "surfaces": ["keys"]
+    },
+    {
+      "name": "Stream",
+      "description": "Start/stop streaming with animated radiating broadcast waves, live uptime counter, and optional long-press safety",
+      "surfaces": ["keys"]
+    },
+    {
+      "name": "Record",
+      "description": "Start/stop recording with pulsing REC animation, live elapsed timer, and optional long-press safety",
+      "surfaces": ["keys"]
+    },
+    {
+      "name": "Record Pause",
+      "description": "Pause or resume an active recording with animated amber pause feedback",
+      "surfaces": ["keys"]
+    },
+    {
+      "name": "Chapter Marker",
+      "description": "Insert Hybrid MP4 chapter markers with custom naming, auto-numbering, and confirmation ripple",
+      "surfaces": ["keys"]
+    },
+    {
+      "name": "Replay Buffer",
+      "description": "Toggle or save the OBS Replay Buffer (including smart Save + Long-Press Stop mode) with animated SAVED burst",
+      "surfaces": ["keys"]
+    },
+    {
+      "name": "Virtual Camera",
+      "description": "Toggle OBS Virtual Camera with animated active status ring and optional long-press safety",
+      "surfaces": ["keys"]
+    },
+    {
+      "name": "Studio & Transition",
+      "description": "Toggle Studio Mode, trigger transitions, or choose transition & duration (dial scrubs duration or cycles transitions)",
+      "surfaces": ["keys", "dials", "touchscreen"]
+    },
+    {
+      "name": "Media Source",
+      "description": "Play/Pause/Stop/Restart media with live progress bar, count-up/down timer, and dial timeline scrubbing",
+      "surfaces": ["keys", "dials", "touchscreen"]
+    },
+    {
+      "name": "Source Filter",
+      "description": "Toggle source or scene filters on keys and adjust numeric filter parameters live with dials",
+      "surfaces": ["keys", "dials", "touchscreen"]
+    },
+    {
+      "name": "Screenshot",
+      "description": "Capture the active Program scene or any specific source to file with animated shutter-flash feedback",
+      "surfaces": ["keys"]
+    },
+    {
+      "name": "Collection & Profile",
+      "description": "Switch OBS Scene Collections or Profiles with instant active-state feedback",
+      "surfaces": ["keys"]
+    },
+    {
+      "name": "OBS Live Stats",
+      "description": "Real-time OBS performance telemetry matching Ballista System Metrics (Percentage, Live Graph, Radial Gauge) for FPS, bitrate, dropped frames, and CPU",
+      "surfaces": ["keys", "dials", "touchscreen"]
+    }
+  ],
+  "rating": null,
+  "rating_count": 0
+}

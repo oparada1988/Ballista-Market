@@ -86,6 +86,7 @@ To avoid PR merge conflicts, each plugin lives in its own folder under `plugins/
 ```text
 Ballista-Market/
 ├── plugins/
+│   ├── com_oparada_BallistaOBS/plugin.json
 │   ├── com_oparada_BallistaWeather/plugin.json
 │   ├── com_oparada_DiscordSC/plugin.json
 │   ├── com_oparada_GoveeStreamController/plugin.json
