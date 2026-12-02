@@ -1,0 +1,123 @@
+{
+  "id": "com_oparada_BallistaDiscord",
+  "name": "Discord",
+  "author": "oparada1988",
+  "license": "GPL-3.0-or-later",
+  "version": "1.2.4",
+  "runtime": "ballista",
+  "min_ballista_version": "0.1.0",
+  "category": "Streaming",
+  "tags": [
+    "Streaming",
+    "Communication",
+    "Discord",
+    "Audio",
+    "Native Rust"
+  ],
+  "short_description": "Native Rust Discord control suite over local IPC with 20 FPS one-shot animated keys, live Call Mixer dials, soundboard, server status & notifications.",
+  "description": "A native Rust Discord control suite built specifically for Ballista over local Discord IPC — zero Python or StreamController bridge required.\n\nIncludes all 10 Discord actions with bespoke 20 FPS one-shot animated icons (zero CPU and zero wakeups while idle), full 2-state per-key custom icon support, and enhanced Stream Deck + dials: Microphone Mute + Input Volume dial, Deafen + Output Volume dial, interactive Call Mixer with per-participant volume, solid green speaking indicators, touch-zones & hold-to-reset 100%, Voice Channel carousel dial, Push to Talk, Input Mode toggle, Soundboard clips with custom emoji/Twemoji artwork, Text Channel quick switcher, Server Status with live member count & unread badges, and Notification Hub with cycling sender avatars and hold-to-clear progress ring.",
+  "github_url": "https://github.com/oparada1988/DiscordSC/tree/DiscordSC-Ballista",
+  "download_url": "https://github.com/oparada1988/DiscordSC/releases/download/v1.2.4/Ballista-Discord-v1.2.4.zip",
+  "icon": "https://raw.githubusercontent.com/oparada1988/DiscordSC/DiscordSC-Ballista/assets/icon.png",
+  "thumbnail": "https://raw.githubusercontent.com/oparada1988/DiscordSC/DiscordSC-Ballista/assets/thumbnail.png",
+  "screenshots": [
+    "https://raw.githubusercontent.com/oparada1988/DiscordSC/DiscordSC-Ballista/store/screenshots/01-voice-animations.gif",
+    "https://raw.githubusercontent.com/oparada1988/DiscordSC/DiscordSC-Ballista/store/screenshots/02-community-animations.gif",
+    "https://raw.githubusercontent.com/oparada1988/DiscordSC/DiscordSC-Ballista/store/screenshots/03-dials.png"
+  ],
+  "surfaces": [
+    "keys",
+    "dials",
+    "touchscreen"
+  ],
+  "compatible_devices": [
+    "StreamDeckPlus",
+    "StreamDeckPlusXL",
+    "StreamDeckXL",
+    "StreamDeckMK2",
+    "StreamDeckMini",
+    "StreamDeckNeo"
+  ],
+  "actions": [
+    {
+      "name": "Discord Mute",
+      "description": "Toggle microphone mute with animated slash sweep on keys, or adjust Discord mic input volume & mute on Stream Deck + dials",
+      "surfaces": [
+        "keys",
+        "dials",
+        "touchscreen"
+      ]
+    },
+    {
+      "name": "Discord Deafen",
+      "description": "Toggle deafen with animated headset slash on keys, or adjust Discord voice output volume & deafen on Stream Deck + dials",
+      "surfaces": [
+        "keys",
+        "dials",
+        "touchscreen"
+      ]
+    },
+    {
+      "name": "Push to Talk",
+      "description": "Hold key to transmit microphone audio with animated active pulse and configurable mute-on-connect",
+      "surfaces": [
+        "keys"
+      ]
+    },
+    {
+      "name": "Discord Input Mode",
+      "description": "Switch between Voice Activity and Push-to-Talk mode with animated icon transition",
+      "surfaces": [
+        "keys"
+      ]
+    },
+    {
+      "name": "Soundboard Sound",
+      "description": "Play any server or default Discord soundboard clip with custom emoji/Twemoji artwork or animated airhorn blast",
+      "surfaces": [
+        "keys"
+      ]
+    },
+    {
+      "name": "Voice Channel Switch",
+      "description": "Join or leave a pinned voice channel on keys, or scroll and join server voice channels on Stream Deck + dials",
+      "surfaces": [
+        "keys",
+        "dials",
+        "touchscreen"
+      ]
+    },
+    {
+      "name": "Text Channel Switch",
+      "description": "Jump straight to a pinned Discord text or announcement channel with animated ping ripple",
+      "surfaces": [
+        "keys"
+      ]
+    },
+    {
+      "name": "Server Status",
+      "description": "Live server icon, animated radar pulse, online member count badge, and unread message pill",
+      "surfaces": [
+        "keys"
+      ]
+    },
+    {
+      "name": "Discord Notifications",
+      "description": "Animated ringing alert, cycling unread DM/mention sender avatars with count badge, tap to open, or hold 0.55s to clear all",
+      "surfaces": [
+        "keys"
+      ]
+    },
+    {
+      "name": "Discord Call Mixer",
+      "description": "Per-participant call volume & mute mixer with solid green speaking ring, touch-zones, speaker cycling, and hold-to-reset 100%",
+      "surfaces": [
+        "keys",
+        "dials",
+        "touchscreen"
+      ]
+    }
+  ],
+  "rating": null,
+  "rating_count": 0
+}
