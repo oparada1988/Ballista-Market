@@ -1,6 +1,6 @@
 {
   "version": "2.0.0",
-  "updated_at": "2026-12-04T00:14:42Z",
+  "updated_at": "2026-12-04T02:25:21Z",
   "categories": [
     "Utility",
     "System",
@@ -112,7 +112,7 @@
       "name": "Discord",
       "author": "oparada1988",
       "license": "GPL-3.0-or-later",
-      "version": "2.0.0",
+      "version": "2.0.1",
       "runtime": "ballista",
       "min_ballista_version": "0.1.0",
       "category": "Streaming",
@@ -126,7 +126,7 @@
       "short_description": "Native Rust Discord control suite over local IPC with 20 FPS one-shot animated keys, live Call Mixer dials, soundboard, server status & notifications.",
       "description": "A native Rust Discord control suite built specifically for Ballista over local Discord IPC — zero Python or StreamController bridge required.\n\nIncludes all 10 Discord actions with bespoke 20 FPS one-shot animated icons (zero CPU and zero wakeups while idle), full 2-state per-key custom icon support, and enhanced Stream Deck + dials: Microphone Mute + Input Volume dial, Deafen + Output Volume dial, interactive Call Mixer with per-participant volume, solid green speaking indicators, touch-zones & hold-to-reset 100%, Voice Channel carousel dial, Push to Talk, Input Mode toggle, Soundboard clips with custom emoji/Twemoji artwork, Text Channel quick switcher, Server Status with live member count & unread badges, and Notification Hub with cycling sender avatars and hold-to-clear progress ring.",
       "github_url": "https://github.com/oparada1988/DiscordSC/tree/DiscordSC-Ballista",
-      "download_url": "https://github.com/oparada1988/DiscordSC/releases/download/v2.0.0/Ballista-Discord-v2.0.0.zip",
+      "download_url": "https://github.com/oparada1988/DiscordSC/releases/download/v2.0.1/Ballista-Discord-v2.0.1.zip",
       "icon": "https://raw.githubusercontent.com/oparada1988/DiscordSC/DiscordSC-Ballista/assets/icon.png",
       "thumbnail": "https://raw.githubusercontent.com/oparada1988/DiscordSC/DiscordSC-Ballista/assets/thumbnail.png",
       "screenshots": [
