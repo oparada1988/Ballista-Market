@@ -1,6 +1,6 @@
 {
   "version": "2.0.0",
-  "updated_at": "2026-12-03T01:20:50Z",
+  "updated_at": "2026-12-04T00:14:42Z",
   "categories": [
     "Utility",
     "System",
@@ -430,7 +430,7 @@
       "name": "OBS Studio",
       "author": "oparada1988",
       "license": "GPL-3.0-or-later",
-      "version": "1.0.1",
+      "version": "1.0.2",
       "runtime": "ballista",
       "min_ballista_version": "0.1.0",
       "category": "Streaming",
@@ -444,7 +444,7 @@
       "short_description": "Flagship native Rust OBS Studio suite with 30 FPS live dial VU meters, symbolic keys, 2-state custom icons, and full obs-websocket v5 control.",
       "description": "A flagship native Rust OBS Studio control suite built specifically for Ballista over built-in obs-websocket v5 — zero extra OBS plugins required.\n\nFeatures pure #000000 black LCD keys with borderless active accent washes, real monochrome symbolic icons, full 2-state per-key custom icon support, 30 FPS Stream Deck + stereo dial VU meters (Smooth Stereo Bars and Segmented LED Console with floating peak hold and muted-mic activity alerts), live Ballista accent color sync on scenes, source visibility with nested groups, animated Stream/Record/Chapter/Replay/VirtualCam controls with long-press safety, Studio Mode & transitions, media scrubbing, live filter parameter dials, screenshots, and real-time OBS performance stats.",
       "github_url": "https://github.com/oparada1988/OBS-Ballista",
-      "download_url": "https://github.com/oparada1988/OBS-Ballista/releases/download/v1.0.1/Ballista-OBS-v1.0.1.zip",
+      "download_url": "https://github.com/oparada1988/OBS-Ballista/releases/download/v1.0.2/Ballista-OBS-v1.0.2.zip",
       "icon": "https://raw.githubusercontent.com/oparada1988/OBS-Ballista/main/assets/icon.png",
       "thumbnail": "https://raw.githubusercontent.com/oparada1988/OBS-Ballista/main/assets/thumbnail.png",
       "screenshots": [
@@ -476,7 +476,7 @@
         },
         {
           "name": "Scene",
-          "description": "Switch Program or Preview scenes with live Ballista accent sync, optional live thumbnails, and dial scene scrubbing",
+          "description": "Switch Program or Preview scenes with live Ballista accent sync and dial scene scrubbing",
           "surfaces": [
             "keys",
             "dials",
