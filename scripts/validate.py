@@ -30,6 +30,7 @@ VALID_SURFACES = {
     "keys",
     "dials",
     "touchscreen",
+    "touch_strip",
 }
 VALID_DEVICES = {
     "StreamDeckOriginal",

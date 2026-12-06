@@ -122,7 +122,7 @@ Ballista-Market/
 | `icon` | Yes | `string` | Direct `https://` URL to square PNG icon (`512×512`), or standard GTK symbolic icon name. |
 | `thumbnail` | Yes | `string` | Direct `https://` URL to Store Spotlight banner PNG (`1168×420`). |
 | `screenshots` | No | `string[]` | Up to 6 `https://` URLs to full-bleed `16:9` PNG/WebP screenshots (`1920×1080` or `1280×720`). |
-| `surfaces` | No | `string[]` | Supported hardware surfaces: `"keys"`, `"dials"`, `"touchscreen"`. |
+| `surfaces` | No | `string[]` | Supported hardware surfaces: `"keys"`, `"dials"`, `"touchscreen"`, `"touch_strip"`. |
 | `compatible_devices` | No | `string[]` | Supported Stream Deck models (`StreamDeckPlus`, `StreamDeckPlusXL`, `StreamDeckXL`, `StreamDeckMK2`, `StreamDeckMini`, `StreamDeckNeo`, `StreamDeckOriginal`, `StreamDeckPedal`, `StreamDeckStudio`). |
 | `actions` | No | `object[]` | Preview list of included actions (`{ "name", "description", "surfaces" }`). |
 | `rating` | No | `number \| null` | Optional community rating (`0.0`–`5.0`); cleanly hidden in UI when `null`. |

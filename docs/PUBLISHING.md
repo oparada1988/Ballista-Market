@@ -98,7 +98,7 @@ Before opening a PR, test your packaged `.zip` (or local folder) inside Ballista
    - `version`: semantic version without a leading `v` (e.g. `"1.0.0"`), matching `manifest.json`.
    - `license`: valid SPDX identifier (official Ballista repos use `"GPL-3.0-or-later"`; community plugins may use any valid open-source SPDX license such as `"GPL-3.0-or-later"`, `"MIT"`, or `"Apache-2.0"`).
    - `category`: one of `Utility`, `System`, `Audio`, `Streaming`, `Productivity`, `Developer`.
-   - `surfaces`: subset of `["keys", "dials", "touchscreen"]`.
+   - `surfaces`: subset of `["keys", "dials", "touchscreen", "touch_strip"]`.
    - `compatible_devices`: subset of `StreamDeckOriginal`, `StreamDeckMK2`, `StreamDeckMini`, `StreamDeckXL`, `StreamDeckNeo`, `StreamDeckPlus`, `StreamDeckPlusXL`, `StreamDeckPedal`, `StreamDeckStudio`.
    - **Do not** set `added_at` in `plugin.json` — it is stamped automatically from Git merge history.
    - **Do not** hand-edit `catalog.json` — GitHub Actions compiles it automatically on merge to `main`.
