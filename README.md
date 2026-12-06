@@ -10,6 +10,7 @@ Ballista Market supports two plugin runtimes, clearly badged in the Store UI:
 
 ## Documentation & Starter Templates
 
+- **[Native Rust Plugin Developer Guide (`docs/NATIVE_RUST_PLUGINS.md`)](./docs/NATIVE_RUST_PLUGINS.md)** — complete reference for writing Native Ballista Rust plugins (JSONL IPC lifecycle, environment variables, 2-state keys & custom icon protection, exact key hold / dial / Touch Strip events, `SetFrame` animations, `BridgeConfigRow` catalog, and debugging).
 - **[Publishing Guide (`docs/PUBLISHING.md`)](./docs/PUBLISHING.md)** — end-to-end walkthrough for packaging, testing, validating, submitting, and updating plugins.
 - **[Migrating from StreamController (`docs/MIGRATING_FROM_STREAMCONTROLLER.md`)](./docs/MIGRATING_FROM_STREAMCONTROLLER.md)** — port an existing Python StreamController plugin (including panoramic Touch Strip plugins) to a Native Ballista Rust binary.
 - **[Contributing Guidelines (`CONTRIBUTING.md`)](./CONTRIBUTING.md)** — PR rules, symbolic action icon requirements, and licensing policy.
@@ -17,9 +18,9 @@ Ballista Market supports two plugin runtimes, clearly badged in the Store UI:
 - **Market Catalog Entry Template:** [`templates/plugin-entry.json`](./templates/plugin-entry.json) — copy into `plugins/<your_plugin_id>/plugin.json` when submitting a PR.
 - **Production Native Reference Plugins:**
   - **[Music Assistant (`MASS`)](https://github.com/oparada1988/MASS)** — async WebSockets, live album artwork caching, `200×100` Stream Deck + dial cards, and touchscreen skip zones.
-  - **[OBS Studio (`Ballista-OBS`)](https://github.com/oparada1988/Ballista-OBS)** — 20–30 FPS zero-disk `SetFrame` VU meters, scene/source controls, and rotary audio mixers.
+  - **[OBS Studio (`OBS-Ballista`)](https://github.com/oparada1988/OBS-Ballista)** — 20–30 FPS zero-disk `SetFrame` VU meters, 2-state keys, scene/source controls, and rotary audio mixers.
   - **[Ballista Weather](https://github.com/oparada1988/Ballista-Weather)** — anti-aliased vector weather cards, 24-hour forecast scrubbing dials, and AQI/UV/radar gauges.
-  - **[Discord for Ballista](https://github.com/oparada1988/Ballista-Discord)** — multi-state toggles (`SetState`), voice channel telemetry, and live system accent adaptation (`theme_changed`).
+  - **[Discord for Ballista (`DiscordSC`)](https://github.com/oparada1988/DiscordSC/tree/DiscordSC-Ballista)** — multi-state toggles (`SetMedia` + `SetState`), voice channel telemetry, and live system accent adaptation (`theme_changed`).
 
 ---
 

@@ -149,8 +149,8 @@ pub struct BridgeCommand {
     #[serde(default)]
     pub settings: Option<HashMap<String, Value>>,
     /// Sub-event name:
-    /// - `key_event`: `"down"`, `"up"`, `"hold"`, `"short_up"`, `"hold_up"`
-    /// - `dial_event`: `"turn"`, `"press"`, `"release"`, `"tap"`, `"long_tap"`
+    /// - `key_event`: `"down"`, `"up"`, `"short_up"`, `"hold_start"`, `"hold_stop"`
+    /// - `dial_event`: `"turn"`, `"press"`, `"release"`, `"tap"`
     /// - `touch_strip_event`: `"dial_turn"`, `"dial_press"`, `"dial_release"`, `"tap"`, `"long_tap"`, `"swipe_left"`, `"swipe_right"`
     #[serde(default)]
     pub event: Option<String>,
@@ -380,6 +380,25 @@ impl HostEmitter {
             valign: None,
             halign: None,
             state: None,
+        });
+    }
+
+    /// Populate the default resting icon for a specific key state (`0` = State 1, `1` = State 2).
+    /// Ballista automatically skips any state where the user chose a custom icon.
+    pub fn set_media_for_state(
+        &self,
+        slot: &str,
+        state: usize,
+        media_path: &str,
+        size: Option<f64>,
+    ) {
+        self.emit(&BridgeEvent::SetMedia {
+            slot: slot.to_string(),
+            media_path: media_path.to_string(),
+            size,
+            valign: None,
+            halign: None,
+            state: Some(state),
         });
     }
 

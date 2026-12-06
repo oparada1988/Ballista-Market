@@ -1,0 +1,359 @@
+# Native Ballista Rust Plugin Developer Guide
+
+Build fast, zero-dependency, crash-isolated plugins for **[Ballista](https://github.com/oparada1988/Ballista)** in Rust (`"runtime": "ballista"`).
+
+> **Starter Template:** Copy [`templates/native-rust-plugin/`](../templates/native-rust-plugin) to scaffold a working plugin in seconds.
+>
+> **Production Native Reference Plugins:**
+> - **[OBS Studio (`OBS-Ballista`)](https://github.com/oparada1988/OBS-Ballista)** — 20–30 FPS `SetFrame` audio VU meters, 2-state keys with custom icon protection, scene/source controls, and rotary dial mixers.
+> - **[Discord for Ballista (`DiscordSC`)](https://github.com/oparada1988/DiscordSC/tree/DiscordSC-Ballista)** — 2-state toggle keys (`SetMedia` + `SetState`), one-shot animations, call mixer dials, and live accent syncing (`theme_changed`).
+> - **[Music Assistant (`MASS`)](https://github.com/oparada1988/MASS)** — async WebSockets, cached album artwork, `200×100` dial cards, and touchscreen tap zones.
+> - **[Ballista Weather](https://github.com/oparada1988/Ballista-Weather)** — anti-aliased vector weather cards, 24-hour forecast scrubbing dials, and AQI/UV gauges.
+>
+> Porting an existing Python StreamController plugin? See **[Migrating from StreamController](./MIGRATING_FROM_STREAMCONTROLLER.md)**.
+> Ready to ship to the Store? See **[Publishing a Plugin to Ballista Market](./PUBLISHING.md)**.
+
+---
+
+## 1. Architecture & Process Lifecycle
+
+A Native Ballista plugin is a standalone Linux binary spawned as a child process by Ballista. All communication happens over **newline-delimited JSON (JSONL)**:
+
+- **`stdin`** — Ballista sends one JSON [`BridgeCommand`](#5-inbound-commands-ballista--plugin) per line.
+- **`stdout`** — Your plugin writes one JSON [`BridgeEvent`](#6-outbound-events-plugin--ballista) per line and flushes immediately.
+- **`stderr`** — Reserved for diagnostic logging (`eprintln!()`). Ballista automatically captures `stderr` lines and writes them to `~/.local/share/ballista/logs/ballista.log` tagged with `[plugin:<your_plugin_id>]`.
+
+> **Critical Rule — Keep `stdout` Strictly JSONL:**
+> Never use `println!()` for debug output, and wrap `stdout` writes in a `Mutex` if multiple threads or Tokio tasks emit events concurrently so JSON lines never interleave.
+
+### Environment Variables & Working Directory
+
+Ballista spawns your binary with `current_dir` set to the installed plugin directory (`~/.local/share/ballista/plugins/<id>`) and injects five environment variables:
+
+| Variable | Value / Purpose |
+| :--- | :--- |
+| `BALLISTA_PLUGIN_ID` | Your plugin's `"id"` from `manifest.json` |
+| `BALLISTA_PLUGIN_DIR` | Installed plugin directory containing `manifest.json` and `assets/` |
+| `BALLISTA_DATA_DIR` | Persistent writable config directory (`~/.local/share/ballista/plugin_data/<id>`) — created automatically |
+| `BALLISTA_CACHE_DIR` | Writable cache directory for generated icons & downloaded artwork (`~/.cache/ballista/plugins/<id>`) — created automatically |
+| `BALLISTA_ACCENT_COLOR` | Current desktop/Ballista accent color at launch (`#RRGGBB`, e.g. `#9146ff`); subsequent live changes arrive via `cmd: "theme_changed"` |
+
+### Startup, Hot-Restart & Shutdown Flow
+
+1. Ballista launches your binary (automatically `chmod +x`-ing it if needed) and sends `{"cmd":"init_plugin","plugin_id":"...","plugin_path":"..."}`.
+2. Your plugin responds with `{"event":"plugin_initialized", ...}` describing its metadata, global settings flag, and every action (including `states` and supported surfaces).
+   - If initialization fails fatally, emit `{"event":"plugin_init_error","plugin_id":"...","error":"..."}` so Ballista surfaces the error cleanly.
+3. For each active key, dial, Touch Strip, or Multi-Action step assigned to your plugin across connected decks, Ballista sends `{"cmd":"create_action", ...}`.
+4. When a user updates your plugin from Ballista Store, Ballista detects the modified binary on disk, sends `{"cmd":"shutdown"}` + closes `stdin` (EOF), spawns the new binary, waits for `plugin_initialized`, and automatically re-registers all active slots — **zero app restart required**.
+5. On `{"cmd":"shutdown"}` or `stdin` EOF, flush any pending global config to `$BALLISTA_DATA_DIR` and exit cleanly within 150 ms.
+
+---
+
+## 2. `manifest.json` & Symbolic Sidebar Icons
+
+Place `manifest.json` at the root of your plugin package. Ballista resolves your executable using `entrypoint["linux-<arch>"]` (for example `linux-x86_64` or `linux-aarch64`), a single relative string `"entrypoint": "bin/my-plugin"`, or as fallback the first file inside `bin/linux-<arch>/`.
+
+```json
+{
+  "id": "com_yourhandle_MyPlugin",
+  "name": "My Plugin",
+  "version": "1.0.0",
+  "author": "yourhandle",
+  "license": "GPL-3.0-or-later",
+  "runtime": "ballista",
+  "min_ballista_version": "0.1.16",
+  "repository": "https://github.com/yourhandle/MyPlugin",
+  "entrypoint": {
+    "linux-x86_64": "bin/linux-x86_64/ballista-my-plugin",
+    "linux-aarch64": "bin/linux-aarch64/ballista-my-plugin"
+  },
+  "icon": "assets/icon.png",
+  "thumbnail": "assets/thumbnail.png",
+  "short_description": "Concise one-line description.",
+  "description": "Full plugin description.",
+  "tags": ["Utility", "Native Rust"],
+  "surfaces": ["keys", "dials", "touchscreen", "touch_strip"],
+  "actions": [
+    {
+      "id": "com_yourhandle_MyPlugin::ToggleLightAction",
+      "name": "Toggle Light",
+      "description": "Turn a smart bulb on or off with 2-state icon support",
+      "icon": "display-brightness-symbolic",
+      "surfaces": ["keys"],
+      "states": ["Off", "On"]
+    }
+  ]
+}
+```
+
+### Sidebar Action Icons (Symbolic Only)
+
+Every action shown in Ballista's right-hand **Actions** sidebar must use a crisp monochrome **symbolic icon** so it adapts automatically to Midnight Dark, System Dark, and System Light themes:
+
+- **Recommended:** A standard Freedesktop `-symbolic` icon name (e.g. `"audio-input-microphone-symbolic"`, `"weather-few-clouds-symbolic"`, `"media-playback-start-symbolic"`) via `icon` in `manifest.json` and `icon_name` in `plugin_initialized` (leaving `icon_path: ""`).
+- **Custom vector:** A monochrome `assets/*-symbolic.svg` file referenced by `icon` in `manifest.json` and its full path in `icon_path` in `plugin_initialized`.
+- Reserve full-color artwork for the Store (`assets/icon.png` `512×512`, `assets/thumbnail.png` `1168×420`) and live rendered Stream Deck keys, dials, and Touch Strips.
+
+---
+
+## 3. Multi-State Keys & Per-State Custom Icon Support
+
+To get the **two state-selector dots** under the key preview in Ballista's Inspector (just like **Discord Mute** — Unmuted / Muted, or a smart bulb — Off / On) so users can inspect and customize icons for each state independently, wire up **all four steps** below.
+
+### Step 1 — Declare `"states"` in `manifest.json`
+
+Add `"states"` to the action entry so Ballista knows it is multi-state immediately on startup:
+
+```json
+{
+  "id": "com_yourhandle_MyPlugin::ToggleBulbAction",
+  "name": "Toggle Bulb",
+  "icon": "display-brightness-symbolic",
+  "surfaces": ["keys"],
+  "states": ["Off", "On"]
+}
+```
+
+*(In `manifest.json`, `"states"` accepts either plain strings `["Off", "On"]` or objects `[{"label": "Off", "default_icon": "..."}]`.)*
+
+### Step 2 — Declare `states` in `plugin_initialized` (Critical!)
+
+When your binary emits `plugin_initialized`, **Ballista replaces the manifest's `actions` list with the `actions` array from `plugin_initialized`**. If you omit `states` (or leave it empty `Vec::new()`) in `plugin_initialized`, the manifest's `"states"` are overwritten and the state dots will **not** appear in the UI.
+
+> **Schema Gotcha:** Unlike `manifest.json`, `plugin_initialized` strictly deserializes `states` as an array of `BridgeActionStateMeta` **objects** (`{ "label": "...", "default_icon": "..." }`), **not** plain strings.
+
+```rust
+BridgeActionMeta {
+    action_id: format!("{PLUGIN_ID}::ToggleBulbAction"),
+    action_name: "Toggle Bulb".into(),
+    icon_path: String::new(),
+    icon_name: "display-brightness-symbolic".into(),
+    supports_key: true,
+    supports_dial: false,
+    supports_touchscreen: false,
+    supports_touch_strip: false,
+    states: vec![
+        BridgeActionStateMeta {
+            label: "Off".into(),
+            default_icon: resolve_asset(&plugin_dir, "bulb_off.png").unwrap_or_default(),
+        },
+        BridgeActionStateMeta {
+            label: "On".into(),
+            default_icon: resolve_asset(&plugin_dir, "bulb_on.png").unwrap_or_default(),
+        },
+    ],
+}
+```
+
+- Ballista's Inspector currently renders **2 state dots** (`State 1` = index `0`, `State 2` = index `1`, with hover tooltips `"State 1 — Off"` and `"State 2 — On"`) on **Key** slots only (dials and Touch Strips are single-state).
+- When `plugin_initialized` declares `states.len() > 1`, Ballista **automatically upgrades existing saved keys** in user profiles to 2 states — users do not have to delete and re-drag their keys.
+
+### Step 3 — Populate Default Previews for Both States via `set_media`
+
+On `create_action` (and when handling `refresh_slot`), send the default icon for **both** State `0` and State `1` using the optional `"state"` field on `set_media`:
+
+```rust
+// Populates State 0 (Off) and State 1 (On) resting previews in Ballista's Appearance panel:
+emitter.set_media_for_state(slot, 0, &bulb_off_path, Some(1.0));
+emitter.set_media_for_state(slot, 1, &bulb_on_path, Some(1.0));
+```
+
+Why this matters:
+- Clicking either state dot in Ballista's Inspector immediately previews the correct Off or On default icon (even if you dynamically render icons into `$BALLISTA_CACHE_DIR` rather than shipping static files).
+- Ballista **never overwrites** a state where the user picked a custom icon (`custom_icon_override == true`), and writing to the inactive state does **not** cause canvas/hardware flicker.
+
+### Step 4 — Switch Active State with `set_state`
+
+Whenever the live state changes (key press, WebSocket/IPC push, polling update), emit `set_state`:
+
+```rust
+let live_state = if bulb_is_on { 1 } else { 0 };
+emitter.set_state(slot, live_state);
+```
+
+This single event:
+1. Moves the active dot in Ballista's Inspector UI in real time.
+2. Switches the LCD key & Studio Canvas to State `0` or State `1` — automatically displaying the user's custom icon (or GIF!) if they customized that state, or your default icon otherwise.
+3. Mirrors properly onto parent **Multi-Action** keys when **"Use Action Icon"** is enabled.
+
+### Combining Multi-State Keys with Live `SetFrame` Rendering
+
+If your action also renders dynamic visuals or one-shot animations via `set_frame` (like Discord Mute or OBS Record):
+1. Still populate State `0` and State `1` resting previews via `set_media_for_state` on `create_action` and `refresh_slot`.
+2. Emit `emitter.set_state(slot, live_state)` whenever the binary state changes.
+3. Emit `set_frame` for live frames — Ballista automatically **suppresses `set_frame`** on any state where the user chose a custom icon (`custom_icon_override == true`), while rendering your live frames on states using the default icon!
+
+### Supporting "Reset Icon" (`refresh_slot`)
+
+When a user clears their custom icon via **Appearance → Reset Icon**, Ballista clears `custom_icon_override` and sends `{"cmd":"refresh_slot","slot":"<slot>"}`. Handle `refresh_slot` by re-emitting `set_media_for_state` for both states, `set_state`, and any live frame so the key immediately restores its default artwork.
+
+---
+
+## 4. Multi-Device Slots, Multi-Action Virtual Slots & Atomic File Caching
+
+Ballista supports multiple Stream Decks simultaneously and scopes every slot string by device key:
+
+| Target | Example `slot` String |
+| :--- | :--- |
+| Key on a device | `usb:AL12345::key_0` or `lan:192.168.1.50::key_4` |
+| Dial / per-dial touchscreen | `usb:AL12345::dial_0` |
+| Panoramic Touch Strip | `usb:AL12345::touchscreen` |
+| Multi-Action virtual step | `usb:AL12345::key_2::multi_<step_id>` |
+
+### Best Practices
+
+- **Treat `slot` as an opaque HashMap key** — never hardcode `"key_0"` or assume a single device. Multi-Action virtual slots automatically work out of the box when you key by the full `slot` string.
+- **Detecting surface type from `slot`:**
+  ```rust
+  fn is_dial_slot(slot: &str) -> bool {
+      slot.contains("::dial_") || slot.contains("::touch_") || slot.starts_with("dial_")
+  }
+
+  fn action_stem(action_id: &str) -> &str {
+      action_id.rsplit("::").next().unwrap_or(action_id)
+  }
+  ```
+- **Handle `clear_device_actions`:** When a device switches pages, changes profiles, or disconnects, Ballista sends `{"cmd":"clear_device_actions","slot":"<device_key>"}`. Remove only slots belonging to that device:
+  ```rust
+  let prefix = format!("{device_key}::");
+  slots.retain(|s, _| !s.starts_with(&prefix));
+  ```
+- **Atomic cache writes for `set_media`:** When writing dynamically generated PNGs into `$BALLISTA_CACHE_DIR`, sanitize `slot` (replacing `:` and non-alphanumerics with `_`) and write to a `.tmp.png` file before `std::fs::rename` so Ballista never reads a half-written image:
+  ```rust
+  let safe: String = key.chars()
+      .map(|c| if c.is_ascii_alphanumeric() || c == '_' || c == '-' { c } else { '_' })
+      .collect();
+  let tmp = cache_dir.join(format!("{safe}.tmp.png"));
+  let dst = cache_dir.join(format!("{safe}.png"));
+  std::fs::write(&tmp, png_bytes)?;
+  std::fs::rename(&tmp, &dst)?;
+  ```
+
+---
+
+## 5. Inbound Commands (Ballista → Plugin)
+
+Every command arrives as one JSON object on `stdin` with `"cmd"`:
+
+| `cmd` | Key Fields | When Sent / Expected Behavior |
+| :--- | :--- | :--- |
+| `"init_plugin"` | `plugin_id`, `plugin_path` | Sent once on launch (and on plugin reload). Emit `plugin_initialized` with all action metadata. |
+| `"create_action"` | `slot`, `plugin_id`, `action_id`, `settings`, `strip_width?`, `strip_height?`, `dial_count?` | Action placed on active page or profile loaded. Store slot state, proactively emit `action_config_rows`, and render initial visuals (`set_media` / `set_state` / `set_frame`). |
+| `"destroy_action"` | `slot` | Action deleted or replaced. Remove slot and stop any slot-specific timers/subscriptions. |
+| `"clear_device_actions"` | `slot` *(contains `device_key`)* | Device changed page/profile or disconnected. Drop all slots starting with `"{device_key}::"`. |
+| `"update_action_settings"` | `slot`, `settings` | Persisted settings updated externally (e.g. profile reload). Replace slot settings and re-render. |
+| `"refresh_slot"` | `slot` | User clicked **Reset Icon** in Appearance. Re-emit default `set_media` (for all states), `set_state`, and live frame. |
+| `"get_action_config_rows"` | `slot` | Inspector opened for this slot. Emit `action_config_rows`. |
+| `"set_action_config_row"` | `slot`, `index`, plus `selected?` / `active?` / `text?` / `color?` / `value?` | User modified a control in Action Settings. Update settings, emit `set_settings` to persist in profile, re-render slot, and re-emit `action_config_rows` if options/visibility changed. |
+| `"trigger_action_config_button"` | `slot`, `index`, `trigger_button: true` | User clicked a `ButtonRow` or `CalloutRow` button in Action Settings. |
+| `"get_plugin_settings_rows"` | `plugin_id` | User opened global **Plugin Settings (`⚙`)**. Emit `plugin_settings_rows`. |
+| `"set_plugin_settings_row"` | `plugin_id`, `index`, plus `selected?` / `active?` / `text?` / `color?` / `value?` | User modified a global plugin setting. Persist to `$BALLISTA_DATA_DIR/settings.json`. |
+| `"trigger_plugin_settings_button"` | `plugin_id`, `index`, `trigger_button: true` | User clicked a `ButtonRow` in global Plugin Settings. |
+| `"key_event"` | `slot`, `event` | Physical or Canvas key interaction (see exact hold sequence below). |
+| `"dial_event"` | `slot`, `event`, `delta?`, `norm_x?`, `norm_y?` | Per-dial interaction: `"turn"` (`delta` negative CCW / positive CW), `"press"`, `"release"`, `"tap"` (`norm_x`, `norm_y` in `0.0..=1.0`). |
+| `"touch_strip_event"` | `slot`, `event`, `dial_index?`, `delta?`, `x?`, `y?`, `norm_x?`, `norm_y?`, `is_long?` | Exclusive panoramic Touch Strip interaction: `"dial_turn"`, `"dial_press"`, `"dial_release"`, `"tap"`, `"long_tap"`, `"swipe_left"`, `"swipe_right"`. |
+| `"file_picked"` | `slot`, `file_path` (`Option<String>`) | Result of `request_file_picker` (`None` if user cancelled). |
+| `"theme_changed"` | `color` (`"#RRGGBB"`) | User changed Ballista/desktop accent color. Update stored accent and re-render accent-tinted slots. |
+| `"shutdown"` | `plugin_id?` | Ballista is exiting or hot-restarting your plugin. Flush state and exit `main()`. |
+
+### Exact `key_event` Hold Detection Sequence
+
+Ballista runs a built-in **500 ms** hold timer for every key slot:
+
+1. **Key pressed:** Immediately sends `"down"`.
+2. **Short press (released `< 500 ms`):** Sends `"up"`, immediately followed by `"short_up"`.
+3. **Long press (held `>= 500 ms`):**
+   - At 500 ms while still held: sends `"hold_start"`.
+   - When released: sends `"up"`, immediately followed by `"hold_stop"` (`"short_up"` is **suppressed**).
+
+> **Tip:** If an action supports both tap and hold (e.g., short press toggles, hold resets), trigger the tap action on `"short_up"` and the hold action on `"hold_start"` so holding never accidentally fires the tap action first! For instant actions without hold behavior (like Push-to-Talk or quick toggles), use `"down"` (and `"up"` for PTT release).
+
+---
+
+## 6. Outbound Events (Plugin → Ballista)
+
+Write one JSON object per line to `stdout` with `"event"`:
+
+| `event` | Fields | Description |
+| :--- | :--- | :--- |
+| `"plugin_initialized"` | `plugin_id`, `plugin_name`, `has_settings`, `selector_icon_path`, `selector_icon_name`, `actions: Vec<BridgeActionMeta>` | Registers the plugin and all actions (including `states` and surface caps). |
+| `"plugin_init_error"` | `plugin_id`, `error`, `traceback?` | Reports a fatal startup error to Ballista. |
+| `"set_media"` | `slot`, `media_path`, `size?`, `valign?`, `halign?`, `state?` | Sets a static PNG/SVG/JPEG/WebP or animated `.gif` (up to 240 frames) for the active state or a specific `state: 0 \| 1`. Skips states with `custom_icon_override`. |
+| `"set_frame"` | `slot`, `data` *(base64)*, `format?` (`"rgba"` \| `"png"` \| `"jpeg"`), `width?`, `height?`, `x?`, `y?` | Streams a zero-disk live frame directly to Canvas + Stream Deck hardware. `"rgba"` requires `width` & `height` (`len == width * height * 4`). Optional `(x, y)` pushes a partial dirty-rect onto a Touch Strip. Automatically skipped when `custom_icon_override` is active on keys/dials. |
+| `"set_state"` | `slot`, `state` (`0` \| `1`) | Switches a multi-state key's active state, updating the Inspector dots, Canvas, and hardware. |
+| `"set_label"` | `slot`, `text`, `position?` (`"top"` \| `"center"` \| `"bottom"`), `color?` (`"#RRGGBB"` or `[r,g,b]`), `font_size?`, `font_family?` | Updates a key/dial text label slot (respects user label overrides). Pass `text: ""` to clear. |
+| `"set_background_color"` | `slot`, `color` (`"#RRGGBB"` or `[r,g,b]`) | Sets the key/dial background fill color (skipped if `custom_icon_override` is active). |
+| `"set_settings"` | `slot`, `settings` *(JSON map)* | Persists per-slot settings inside the user's Ballista profile. |
+| `"action_config_rows"` | `slot`, `rows: Vec<BridgeConfigRow>` | Renders native GTK4 controls inside the Inspector's **Action Settings** tab. |
+| `"plugin_settings_rows"` | `plugin_id`, `rows: Vec<BridgeConfigRow>` | Renders native controls inside the global **Plugin Settings (`⚙`)** dialog. |
+| `"highlight_dials"` | `slot?`, `dials: Vec<usize>` | Highlights specific rotary dials on Ballista's Studio Canvas (pass `[]` to clear). |
+| `"set_brightness"` | `slot?`, `brightness?` (`0..=100`), `delta?` (`i16`) | Adjusts hardware backlight brightness for the slot's device. |
+| `"request_file_picker"` | `slot`, `current_path`, `title` | Opens a native GTK4 image picker (`*.png`, `*.jpg`, `*.jpeg`, `*.webp`, `*.gif`); result returns in `cmd: "file_picked"`. |
+| `"show_error"` / `"hide_error"` | `slot`, `duration?` *(seconds)* | Reports/clears an action error state in Ballista logs. |
+| `"notification"` | `icon`, `title`, `body` | Logs/emits a plugin status notification. |
+
+### Performance Best Practice — Avoid Idle Frame Loops
+
+Ballista's `SetFrame` pipeline supports 20–30 FPS for active VU meters and gauges, **but idle actions should emit 0 FPS**:
+- Only render and emit `set_frame` when state actually changes (keep a lightweight state signature per slot) or during brief one-shot animations.
+- Recommended render resolutions: **`120×120` or `144×144`** for LCD keys, **`200×100`** for per-dial cards, **`800×100`** (Stream Deck +) or **`1200×100`** (Stream Deck + XL) for panoramic Touch Strips (always read `strip_width` / `strip_height` from `create_action`).
+- For transparent keys/Touch Strips, emit RGBA (or RGBA PNG) with alpha — Ballista composites your frame over user background colors or Touch Strip wallpapers automatically.
+
+---
+
+## 7. Declarative Inspector & Plugin Settings (`BridgeConfigRow`)
+
+You never link GTK4 in your plugin. Instead, emit a `Vec<BridgeConfigRow>` where each row has a stable `index` (`0, 1, 2, ...`):
+
+| `type` (`row_type`) | Key Fields Read | Callback Sent Back | Action Inspector | Plugin Settings (`⚙`) |
+| :--- | :--- | :--- | :---: | :---: |
+| `"EntryRow"` | `title`, `text`, `editable`, `sensitive` | `set_*_row` → `text` | Yes | Yes |
+| `"PasswordRow"` | `title`, `text`, `editable`, `sensitive` | `set_*_row` → `text` | Yes | Yes |
+| `"SwitchRow"` | `title`, `subtitle`, `active`, `sensitive` | `set_*_row` → `active` | Yes | Yes |
+| `"ComboRow"` | `title`, `options`, `selected`, `sensitive` *(auto-searchable when >8 items)* | `set_*_row` → `selected` | Yes | Yes |
+| `"SpinRow"` | `title`, `value`, `min`, `max`, `step`, `digits`, `sensitive` | `set_*_row` → `value` | Yes | Yes |
+| `"ScaleRow"` | `title`, `value`, `min`, `max`, `step`, `digits`, `sensitive` | `set_*_row` → `value` | Yes | Yes |
+| `"ColorRow"` | `title`, `subtitle`, `color` (`#RRGGBB` / `#RRGGBBAA`), `sensitive` | `set_*_row` → `color` (`#rrggbb`) | Yes | Yes |
+| `"ButtonRow"` | `title`, `subtitle`, `button_label` / `button_icon`, `suggested`, `sensitive` | `trigger_*_button` → `index` | Yes | Yes |
+| `"ActionRow"` | `title`, `subtitle` *(read-only status/info row)* | *(none)* | Yes | Yes |
+| `"SegmentedRow"` | `title`, `subtitle`, `options`, `selected`, `sensitive` | `set_action_config_row` → `selected` | Yes | — |
+| `"FontRow"` | `title`, `subtitle`, `text` *(Pango desc, e.g. `"Sans Bold 16"`)*, `sensitive` | `set_action_config_row` → `text` | Yes | — |
+| `"ExpanderRow"` | `title`, `subtitle`, `expanded`, `depth`, `sensitive` | `set_action_config_row` → `active: !expanded` | Yes | — |
+| `"SectionHeader"` | `title`, `depth` | *(none)* | Yes | — |
+| `"CalloutRow"` | `title`, `subtitle`, `button_icon`, `button_label?`, `suggested`, `sensitive` | `trigger_action_config_button` *(if `button_label` set)* | Yes | — |
+
+### Tips for Smooth Inspector UX
+
+- **Proactively emit `action_config_rows` at the end of `create_action`** so the Inspector populates immediately when an action is dropped onto a slot.
+- **Collapsible sections (`ExpanderRow`):** Place child rows directly below the `ExpanderRow` with `depth: 1` (or higher) and `visible: is_expanded`. When `set_action_config_row` arrives for the expander's `index` with `active: Some(next_expanded)`, store the flag and re-emit `action_config_rows`.
+- **Keep `index` stable across visibility toggles:** Always assign fixed logical indices (or match by row index) even when rows have `visible: false`, so Ballista can diff widgets in-place without losing text cursor focus while typing!
+
+---
+
+## 8. Exclusive Panoramic Touch Strip Actions (`touch_strip`)
+
+To claim the entire Stream Deck + (`800×100`, 4 dials) or Stream Deck + XL (`1200×100`, 6 dials) Touch Strip:
+
+1. Set `"min_ballista_version": "0.1.16"` and `"surfaces": ["touch_strip"]` in `manifest.json`.
+2. In `plugin_initialized`, set `supports_touch_strip: true` (`supports_key: false, supports_dial: false, supports_touchscreen: false`).
+3. In `create_action`, store `strip_width` (`800` or `1200`), `strip_height` (`100`), and `dial_count` (`4` or `6`).
+4. Render full-strip RGBA/PNG frames via `set_frame` (`x: None, y: None` — Ballista handles Stream Deck + XL 90° CCW hardware rotation automatically!) or push fast partial dirty-rect updates with `x: Some(rx), y: Some(ry)`.
+5. Handle `cmd: "touch_strip_event"` for `"dial_turn"`, `"dial_press"`, `"dial_release"`, `"tap"`, `"long_tap"`, `"swipe_left"`, and `"swipe_right"`.
+
+---
+
+## 9. Local Testing, Debugging & Packaging
+
+1. **Build & package locally** using the template's [`build-package.sh`](../templates/native-rust-plugin/build-package.sh):
+   ```bash
+   chmod +x build-package.sh
+   ./build-package.sh
+   ```
+   This builds `cargo build --release` and produces `dist/<plugin_id>-v<version>-linux-<arch>.zip`.
+2. **Install in Ballista:** Open **Ballista → Plugin Store → Install Local → Install from ZIP (.zip)...** and select your `.zip`. Ballista extracts it, marks the binary executable, and spawns (or hot-restarts) it live.
+3. **Inspect logs in real time:**
+   ```bash
+   tail -f ~/.local/share/ballista/logs/ballista.log
+   ```
+   Every `eprintln!(...)` from your plugin appears tagged as `[plugin:<your_plugin_id>]`.
+4. **Publish to Ballista Market:** Tag a GitHub release (`git tag v1.0.0 && git push origin v1.0.0`) using [`.github/workflows/release.yml`](../templates/native-rust-plugin/.github/workflows/release.yml) and follow **[Publishing a Plugin to Ballista Market](./PUBLISHING.md)**.

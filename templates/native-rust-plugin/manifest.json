@@ -38,7 +38,8 @@
       "name": "Quick Toggle",
       "description": "Two-state LCD key example with per-state custom icon protection",
       "icon": "system-run-symbolic",
-      "surfaces": ["keys"]
+      "surfaces": ["keys"],
+      "states": ["Off", "On"]
     },
     {
       "id": "com_yourhandle_MyPlugin::TouchStripBannerAction",

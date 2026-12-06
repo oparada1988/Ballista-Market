@@ -8,10 +8,12 @@ However, migrating to a **Native Ballista Rust Plugin** (`"runtime": "ballista"`
 - **20–30 FPS zero-disk animations (`SetFrame`)** — stream live RGBA or PNG frames directly to Ballista's Canvas and USB/LAN Stream Deck hardware without touching disk.
 - **First-class Stream Deck + & + XL support** — render crisp `200×100` per-dial LCD cards **or** exclusive full-width panoramic Touch Strip dashboards (`800×100` / `1200×100`) with dirty-rect updates, exclusive dial ownership, and native Inspector controls.
 
+> **Full Native Reference:** Starting from scratch or want the complete JSONL specification? Read the **[Native Rust Plugin Developer Guide](./NATIVE_RUST_PLUGINS.md)**.
+>
 > **Production Native References:**
 > - **[Music Assistant (`MASS`)](https://github.com/oparada1988/MASS)** — migrated directly from a Python StreamController plugin to pure Rust (WebSockets, live artwork, `200×100` dial cards).
-> - **[OBS Studio (`Ballista-OBS`)](https://github.com/oparada1988/Ballista-OBS)** — real-time 20–30 FPS `SetFrame` audio VU meters and rotary mixers.
-> - **[Discord for Ballista](https://github.com/oparada1988/Ballista-Discord)** — multi-state toggle keys (`SetState`) and live accent syncing (`theme_changed`).
+> - **[OBS Studio (`OBS-Ballista`)](https://github.com/oparada1988/OBS-Ballista)** — real-time 20–30 FPS `SetFrame` audio VU meters, 2-state keys, and rotary mixers.
+> - **[Discord for Ballista (`DiscordSC`)](https://github.com/oparada1988/DiscordSC/tree/DiscordSC-Ballista)** — multi-state toggle keys (`SetMedia` + `SetState`) and live accent syncing (`theme_changed`).
 > - **[Ballista Weather](https://github.com/oparada1988/Ballista-Weather)** — vector dial cards and interactive forecast scrubbers.
 >
 > **Starter Template:** Copy [`templates/native-rust-plugin/`](../templates/native-rust-plugin) to scaffold your new Rust repo in seconds.
@@ -26,14 +28,15 @@ Ballista communicates with native plugins using newline-delimited JSON (`BridgeC
 | :--- | :--- |
 | `PluginBase` (`main.py`) | Out-of-process binary reading `cmd` JSON lines from `stdin` and emitting `event` JSON lines to `stdout` |
 | `ActionBase` subclass | Per-slot state entry (`HashMap<String, SlotState>`) + `BridgeActionMeta` in `plugin_initialized` |
-| `on_key_down()` / `on_key_up()` / `on_key_hold_start()` | `{"cmd":"key_event","slot":...,"event":"down"\|"up"\|"hold"\|"short_up"\|"hold_up"}` |
+| `on_key_down()` / `on_key_up()` / `on_key_hold_start()` | `{"cmd":"key_event","slot":...,"event":"down"\|"up"\|"short_up"\|"hold_start"\|"hold_stop"}` |
 | `on_dial_turn()` / `on_dial_down()` / `on_dial_up()` | `{"cmd":"dial_event","slot":...,"event":"turn"\|"press"\|"release","delta":...}` |
-| Per-dial touchscreen tap | `{"cmd":"dial_event","slot":...,"event":"tap"\|"long_tap","norm_x":0..1,"norm_y":0..1}` |
+| Per-dial touchscreen tap | `{"cmd":"dial_event","slot":...,"event":"tap","norm_x":0..1,"norm_y":0..1}` |
 | Full-strip Touch Bar input (dials, taps, swipes) | `{"cmd":"touch_strip_event","slot":...,"event":"dial_turn"\|"dial_press"\|"dial_release"\|"tap"\|"long_tap"\|"swipe_left"\|"swipe_right",...}` |
 | Static / animated GIF file icon (`set_media`) | `{"event":"set_media","slot":...,"media_path":...,"size":1.0,"state":0}` |
 | High-FPS live animations / gauges / Touch Strips | `{"event":"set_frame","slot":...,"format":"rgba"\|"png","data":"<base64>","width":W,"height":H,"x":X,"y":Y}` |
 | `set_top_label()` / `set_center_label()` / `set_bottom_label()` | `{"event":"set_label","slot":...,"text":...,"position":"top"\|"center"\|"bottom","color":...,"font_size":...,"font_family":...}` |
-| Multi-state toggle (`set_state`) | Declare `states: Vec<BridgeActionStateMeta>` in `plugin_initialized`, then emit `{"event":"set_state","slot":...,"state":0\|1}` |
+| Multi-state toggle (`set_state`) | Declare `states: Vec<BridgeActionStateMeta>` in `plugin_initialized` (and `"states"` in `manifest.json`), populate state `0`/`1` icons via `set_media` with `"state"`, then emit `{"event":"set_state","slot":...,"state":0\|1}` |
+| User clicked **Reset Icon** in Appearance | Receive `{"cmd":"refresh_slot","slot":...}` → re-emit default `set_media` (per state), `set_state`, and live frame |
 | `get_config_rows()` (GTK widgets) | `{"event":"action_config_rows","slot":...,"rows":[BridgeConfigRow, ...]}` (declarative JSON — no GTK bindings needed) |
 | `get_settings_area()` (GTK widgets) | `{"event":"plugin_settings_rows","plugin_id":...,"rows":[BridgeConfigRow, ...]}` |
 | `get_settings()` / `set_settings()` | Persist per-slot settings via `{"event":"set_settings","slot":...,"settings":{...}}` and global JSON in `$BALLISTA_DATA_DIR` |
@@ -44,9 +47,9 @@ Ballista communicates with native plugins using newline-delimited JSON (`BridgeC
 
 ---
 
-## 2. Environment Variables Provided by Ballista
+## 2. Environment Variables & Logging Provided by Ballista
 
-When Ballista spawns your native plugin binary, it injects four environment variables:
+When Ballista spawns your native plugin binary, it sets `current_dir` to your plugin folder and injects five environment variables:
 
 | Variable | Purpose |
 | :--- | :--- |
@@ -54,6 +57,9 @@ When Ballista spawns your native plugin binary, it injects four environment vari
 | `BALLISTA_PLUGIN_DIR` | Installed plugin directory containing `manifest.json` and `assets/` |
 | `BALLISTA_DATA_DIR` | Persistent writable config directory (`~/.local/share/ballista/plugin_data/<id>`) |
 | `BALLISTA_CACHE_DIR` | Writable cache directory for downloaded artwork and temporary media (`~/.cache/ballista/plugins/<id>`) |
+| `BALLISTA_ACCENT_COLOR` | Initial desktop/Ballista accent color (`#RRGGBB`) at launch (subsequent updates arrive via `cmd: "theme_changed"`) |
+
+> **Logging:** Never print debug messages to `stdout` (it is strictly reserved for JSONL events). Log via `eprintln!(...)` to `stderr`, which Ballista captures automatically under `[plugin:<id>]` in `~/.local/share/ballista/logs/ballista.log`.
 
 ---
 
@@ -93,9 +99,10 @@ Add `"runtime": "ballista"`, `"entrypoint"`, `"surfaces"`, and an `"actions"` li
     {
       "id": "com_yourhandle_MyPlugin::MyAction",
       "name": "My Action",
-      "description": "What this action does",
+      "description": "What this action does (declaring 2 states enables the Inspector's State 1 / State 2 dots)",
       "icon": "media-playback-start-symbolic",
-      "surfaces": ["keys", "dials", "touchscreen"]
+      "surfaces": ["keys", "dials", "touchscreen"],
+      "states": ["Off", "On"]
     },
     {
       "id": "com_yourhandle_MyPlugin::MyTouchStrip",
@@ -137,6 +144,14 @@ For animated icons, audio VU meters, waveforms, or dynamic dial cards:
 2. Emit `BridgeEvent::SetFrame { slot, format: Some("rgba"), width: Some(w), height: Some(h), data: encode_base64(&rgba), x: None, y: None }`.
 3. Ballista decodes off the GTK main thread, deduplicates repeat frames in its hardware JPEG cache, alpha-composites over custom key backgrounds or sliced Touch Strip wallpapers, and overlays user-configured Top/Center/Bottom labels automatically.
 4. *(For static icons or multi-frame `.gif` animations on disk, you can still emit `SetMedia`.)*
+
+### Multi-State Toggle Keys (Inspector State 1 / State 2 Dots)
+To expose the two state-selector dots under a key's preview icon in Ballista's Inspector (so users can assign separate custom icons for Off/On, Unmuted/Muted, etc.):
+1. Add `"states": ["Off", "On"]` to the action in `manifest.json` **and** populate `states: vec![BridgeActionStateMeta { label: "Off".into(), default_icon: ... }, BridgeActionStateMeta { label: "On".into(), default_icon: ... }]` in `plugin_initialized`. *(Important: `plugin_initialized` replaces manifest action metadata and requires `{ "label", "default_icon" }` objects, not plain strings. Ballista auto-upgrades existing saved keys once declared!)*
+2. On `create_action` (and `refresh_slot`), populate both states' default icons via `{"event":"set_media","slot":...,"media_path":...,"size":1.0,"state":0}` and `"state": 1`.
+3. Whenever state changes, emit `{"event":"set_state","slot":...,"state":0|1}` so the active dot moves and Ballista switches cleanly between default icons (or user custom icons, which are never overwritten).
+
+See [Section 3 of the Native Rust Plugin Developer Guide](./NATIVE_RUST_PLUGINS.md#3-multi-state-keys--per-state-custom-icon-support) for full Rust examples.
 
 ### Exclusive Panoramic Touch Strip Actions (`supports_touch_strip: true`)
 For full-width Touch Strip plugins (like migrating **TouchPulse** to Rust):
