@@ -10,11 +10,22 @@ fn default_true() -> bool {
 
 /// Declarative configuration row rendered natively in Ballista's Property Inspector
 /// and Plugin Settings dialog.
+///
+/// Supported `row_type` values:
+/// - `"EntryRow"` / `"PasswordRow"` — single-line text or secret input (`text`)
+/// - `"SwitchRow"` — boolean toggle (`active`)
+/// - `"ComboRow"` / `"SegmentedRow"` — dropdown or segmented picker (`options`, `selected`)
+/// - `"SpinRow"` / `"ScaleRow"` — numeric spinner or slider (`value`, `min`, `max`, `step`, `digits`)
+/// - `"ColorRow"` — RGBA color picker supporting `#RRGGBB` and `#RRGGBBAA` (`color`)
+/// - `"FontRow"` — native GTK4 font & size chooser (`text`, e.g. `"Sans Bold 16"`)
+/// - `"ButtonRow"` — action button (`button_label`, `button_icon`, `suggested`)
+/// - `"ExpanderRow"` — collapsible group header (`expanded`; place child rows below with `depth >= 1`)
+/// - `"SectionHeader"` / `"CalloutRow"` / `"ActionRow"` — section heading, info callout, or static row
 #[derive(Debug, Deserialize, Serialize, Clone, PartialEq)]
 pub struct BridgeConfigRow {
     pub index: usize,
     #[serde(rename = "type")]
-    pub row_type: String, // EntryRow, PasswordRow, SwitchRow, ComboRow, SpinRow, ScaleRow, ColorRow, ButtonRow, ActionRow
+    pub row_type: String,
     pub title: String,
     #[serde(default)]
     pub subtitle: String,
@@ -50,6 +61,12 @@ pub struct BridgeConfigRow {
     pub button_label: String,
     #[serde(default)]
     pub suggested: bool,
+    /// Used by `ExpanderRow` to indicate expanded/collapsed state.
+    #[serde(default)]
+    pub expanded: bool,
+    /// Visual nesting depth (`0` = top-level, `1+` = indented inside an `ExpanderRow`).
+    #[serde(default)]
+    pub depth: u32,
 }
 
 impl BridgeConfigRow {
@@ -75,26 +92,48 @@ impl BridgeConfigRow {
             button_icon: String::new(),
             button_label: String::new(),
             suggested: false,
+            expanded: false,
+            depth: 0,
         }
     }
+}
+
+/// Optional per-state metadata for multi-state actions (e.g. Toggle Off / On).
+/// Enables independent custom icons & labels per state in Ballista's Inspector.
+#[derive(Debug, Deserialize, Serialize, Clone, PartialEq, Eq)]
+pub struct BridgeActionStateMeta {
+    pub label: String,
+    #[serde(default)]
+    pub default_icon: String,
 }
 
 #[derive(Debug, Deserialize, Serialize, Clone)]
 pub struct BridgeActionMeta {
     pub action_id: String,
     pub action_name: String,
+    /// Optional path to a custom monochrome `*-symbolic.svg` sidebar icon (leave empty if using `icon_name`).
     #[serde(default)]
     pub icon_path: String,
+    /// Standard Freedesktop symbolic icon name (e.g. `"media-playback-start-symbolic"`).
     #[serde(default)]
     pub icon_name: String,
     #[serde(default = "default_true")]
     pub supports_key: bool,
     #[serde(default = "default_true")]
     pub supports_dial: bool,
+    /// Legacy per-dial `200×100` touchscreen card support on Stream Deck + / + XL.
     #[serde(default = "default_true")]
     pub supports_touchscreen: bool,
+    /// Exclusive full-width panoramic Touch Strip support (`800×100` on Stream Deck +, `1200×100` on + XL).
+    /// Requires Ballista v0.1.16+. Keep `false` for standard keys and per-dial cards.
+    #[serde(default)]
+    pub supports_touch_strip: bool,
+    /// Optional multi-state declarations (leave empty for single-state actions).
+    #[serde(default)]
+    pub states: Vec<BridgeActionStateMeta>,
 }
 
+/// Inbound JSONL commands sent by Ballista over `stdin`.
 #[allow(dead_code)]
 #[derive(Debug, Deserialize, Default)]
 pub struct BridgeCommand {
@@ -109,6 +148,10 @@ pub struct BridgeCommand {
     pub action_id: Option<String>,
     #[serde(default)]
     pub settings: Option<HashMap<String, Value>>,
+    /// Sub-event name:
+    /// - `key_event`: `"down"`, `"up"`, `"hold"`, `"short_up"`, `"hold_up"`
+    /// - `dial_event`: `"turn"`, `"press"`, `"release"`, `"tap"`, `"long_tap"`
+    /// - `touch_strip_event`: `"dial_turn"`, `"dial_press"`, `"dial_release"`, `"tap"`, `"long_tap"`, `"swipe_left"`, `"swipe_right"`
     #[serde(default)]
     pub event: Option<String>,
     #[serde(default)]
@@ -121,6 +164,7 @@ pub struct BridgeCommand {
     pub active: Option<bool>,
     #[serde(default)]
     pub text: Option<String>,
+    /// Also used by `theme_changed` (`"#RRGGBB"` system accent color).
     #[serde(default)]
     pub color: Option<String>,
     #[serde(default)]
@@ -131,8 +175,33 @@ pub struct BridgeCommand {
     pub norm_x: Option<f64>,
     #[serde(default)]
     pub norm_y: Option<f64>,
+    /// Physical dial index (`0..dial_count`) for `touch_strip_event` dial interactions.
+    #[serde(default)]
+    pub dial_index: Option<usize>,
+    /// Hardware pixel X coordinate on the Touch Strip (`0..strip_width`).
+    #[serde(default)]
+    pub x: Option<u16>,
+    /// Hardware pixel Y coordinate on the Touch Strip (`0..strip_height`).
+    #[serde(default)]
+    pub y: Option<u16>,
+    /// `true` when a Touch Strip press was held (long tap).
+    #[serde(default)]
+    pub is_long: Option<bool>,
+    /// Hardware Touch Strip width sent in `create_action` (`800` on SD+, `1200` on SD+ XL).
+    #[serde(default)]
+    pub strip_width: Option<u32>,
+    /// Hardware Touch Strip height sent in `create_action` (`100`).
+    #[serde(default)]
+    pub strip_height: Option<u32>,
+    /// Physical dial count sent in `create_action` (`4` on SD+, `6` on SD+ XL).
+    #[serde(default)]
+    pub dial_count: Option<usize>,
+    /// Selected file path returned by Ballista in `file_picked` (after `RequestFilePicker`).
+    #[serde(default)]
+    pub file_path: Option<String>,
 }
 
+/// Outbound JSONL events emitted by your plugin over `stdout`.
 #[allow(dead_code)]
 #[derive(Debug, Serialize, Clone)]
 #[serde(tag = "event")]
@@ -146,12 +215,45 @@ pub enum BridgeEvent {
         selector_icon_name: String,
         actions: Vec<BridgeActionMeta>,
     },
+    #[serde(rename = "plugin_init_error")]
+    PluginInitError {
+        plugin_id: String,
+        error: String,
+        #[serde(skip_serializing_if = "String::is_empty")]
+        traceback: String,
+    },
+    /// Static or animated GIF file path rendered onto a key or dial slot.
     #[serde(rename = "set_media")]
     SetMedia {
         slot: String,
         media_path: String,
         #[serde(skip_serializing_if = "Option::is_none")]
         size: Option<f64>,
+        #[serde(skip_serializing_if = "Option::is_none")]
+        valign: Option<f64>,
+        #[serde(skip_serializing_if = "Option::is_none")]
+        halign: Option<f64>,
+        #[serde(skip_serializing_if = "Option::is_none")]
+        state: Option<usize>,
+    },
+    /// High-frequency zero-disk live frame (20–30 FPS VU meters, waveforms, animated icons,
+    /// `200×100` dial cards, or full/partial panoramic Touch Strip frames).
+    /// `format`: `"rgba"` (requires `width` & `height`) or `"png"`.
+    /// Optional `(x, y)` updates a partial dirty rectangle on a Touch Strip slot.
+    #[serde(rename = "set_frame")]
+    SetFrame {
+        slot: String,
+        data: String,
+        #[serde(skip_serializing_if = "Option::is_none")]
+        format: Option<String>,
+        #[serde(skip_serializing_if = "Option::is_none")]
+        width: Option<u32>,
+        #[serde(skip_serializing_if = "Option::is_none")]
+        height: Option<u32>,
+        #[serde(skip_serializing_if = "Option::is_none")]
+        x: Option<u16>,
+        #[serde(skip_serializing_if = "Option::is_none")]
+        y: Option<u16>,
     },
     #[serde(rename = "set_label")]
     SetLabel {
@@ -163,12 +265,18 @@ pub enum BridgeEvent {
         color: Option<String>,
         #[serde(skip_serializing_if = "Option::is_none")]
         font_size: Option<u32>,
+        #[serde(skip_serializing_if = "Option::is_none")]
+        font_family: Option<String>,
     },
+    #[serde(rename = "set_state")]
+    SetState { slot: String, state: usize },
     #[serde(rename = "set_settings")]
     SetSettings {
         slot: String,
         settings: HashMap<String, Value>,
     },
+    #[serde(rename = "set_background_color")]
+    SetBackgroundColor { slot: String, color: String },
     #[serde(rename = "action_config_rows")]
     ActionConfigRows {
         slot: String,
@@ -181,6 +289,64 @@ pub enum BridgeEvent {
     },
     #[serde(rename = "show_error")]
     ShowError { slot: String, duration: i32 },
+    #[serde(rename = "hide_error")]
+    HideError { slot: String },
+    #[serde(rename = "notification")]
+    Notification {
+        icon: String,
+        title: String,
+        body: String,
+    },
+    /// Adjust Stream Deck hardware backlight brightness (`brightness: 0..=100` or `delta`).
+    #[serde(rename = "set_brightness")]
+    SetBrightness {
+        #[serde(skip_serializing_if = "Option::is_none")]
+        slot: Option<String>,
+        #[serde(skip_serializing_if = "Option::is_none")]
+        brightness: Option<u8>,
+        #[serde(skip_serializing_if = "Option::is_none")]
+        delta: Option<i16>,
+    },
+    /// Draw accent highlight rings on specific rotary dials in Ballista's Studio Canvas
+    /// (pass an empty list to clear highlights).
+    #[serde(rename = "highlight_dials")]
+    HighlightDials {
+        #[serde(skip_serializing_if = "Option::is_none")]
+        slot: Option<String>,
+        dials: Vec<usize>,
+    },
+    /// Ask Ballista to open a native GTK4 file picker; result arrives via `cmd: "file_picked"`.
+    #[serde(rename = "request_file_picker")]
+    RequestFilePicker {
+        slot: String,
+        current_path: String,
+        title: String,
+    },
+}
+
+/// Zero-dependency RFC 4648 base64 encoder for `BridgeEvent::SetFrame` payloads.
+pub fn encode_base64(bytes: &[u8]) -> String {
+    const TABLE: &[u8; 64] = b"ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789+/";
+    let mut out = String::with_capacity(bytes.len().div_ceil(3) * 4);
+    for chunk in bytes.chunks(3) {
+        let b0 = chunk[0] as u32;
+        let b1 = if chunk.len() > 1 { chunk[1] as u32 } else { 0 };
+        let b2 = if chunk.len() > 2 { chunk[2] as u32 } else { 0 };
+        let triple = (b0 << 16) | (b1 << 8) | b2;
+        out.push(TABLE[((triple >> 18) & 0x3F) as usize] as char);
+        out.push(TABLE[((triple >> 12) & 0x3F) as usize] as char);
+        out.push(if chunk.len() > 1 {
+            TABLE[((triple >> 6) & 0x3F) as usize] as char
+        } else {
+            '='
+        });
+        out.push(if chunk.len() > 2 {
+            TABLE[(triple & 0x3F) as usize] as char
+        } else {
+            '='
+        });
+    }
+    out
 }
 
 #[derive(Clone)]
@@ -188,6 +354,7 @@ pub struct HostEmitter {
     lock: Arc<Mutex<()>>,
 }
 
+#[allow(dead_code)]
 impl HostEmitter {
     pub fn new() -> Self {
         Self {
@@ -205,12 +372,61 @@ impl HostEmitter {
         }
     }
 
-    #[allow(dead_code)]
     pub fn set_media(&self, slot: &str, media_path: &str, size: Option<f64>) {
         self.emit(&BridgeEvent::SetMedia {
             slot: slot.to_string(),
             media_path: media_path.to_string(),
             size,
+            valign: None,
+            halign: None,
+            state: None,
+        });
+    }
+
+    /// Push a zero-disk RGBA8888 live frame directly to Canvas + Stream Deck hardware.
+    pub fn set_frame_rgba(&self, slot: &str, width: u32, height: u32, rgba: &[u8]) {
+        self.emit(&BridgeEvent::SetFrame {
+            slot: slot.to_string(),
+            data: encode_base64(rgba),
+            format: Some("rgba".to_string()),
+            width: Some(width),
+            height: Some(height),
+            x: None,
+            y: None,
+        });
+    }
+
+    /// Push a partial dirty-rect RGBA8888 update at `(x, y)` on a Touch Strip slot.
+    pub fn set_frame_region_rgba(
+        &self,
+        slot: &str,
+        x: u16,
+        y: u16,
+        width: u32,
+        height: u32,
+        rgba: &[u8],
+    ) {
+        self.emit(&BridgeEvent::SetFrame {
+            slot: slot.to_string(),
+            data: encode_base64(rgba),
+            format: Some("rgba".to_string()),
+            width: Some(width),
+            height: Some(height),
+            x: Some(x),
+            y: Some(y),
+        });
+    }
+
+    /// Push an encoded PNG buffer directly to Canvas + Stream Deck hardware without disk writes.
+    pub fn set_frame_png(&self, slot: &str, png_bytes: &[u8]) {
+        self.emit(&BridgeEvent::SetFrame {
+            slot: slot.to_string(),
+            data: encode_base64(png_bytes),
+            format: Some("png".to_string()),
+            width: None,
+            height: None,
+            x: None,
+            y: None,
         });
     }
 
@@ -221,6 +437,14 @@ impl HostEmitter {
             position: Some(position.to_string()),
             color: None,
             font_size,
+            font_family: None,
+        });
+    }
+
+    pub fn set_state(&self, slot: &str, state: usize) {
+        self.emit(&BridgeEvent::SetState {
+            slot: slot.to_string(),
+            state,
         });
     }
 
@@ -228,6 +452,21 @@ impl HostEmitter {
         self.emit(&BridgeEvent::SetSettings {
             slot: slot.to_string(),
             settings,
+        });
+    }
+
+    pub fn highlight_dials(&self, slot: &str, dials: Vec<usize>) {
+        self.emit(&BridgeEvent::HighlightDials {
+            slot: Some(slot.to_string()),
+            dials,
+        });
+    }
+
+    pub fn request_file_picker(&self, slot: &str, current_path: &str, title: &str) {
+        self.emit(&BridgeEvent::RequestFilePicker {
+            slot: slot.to_string(),
+            current_path: current_path.to_string(),
+            title: title.to_string(),
         });
     }
 }

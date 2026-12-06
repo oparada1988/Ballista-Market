@@ -3,30 +3,48 @@
 The official community plugin catalog for **[Ballista](https://github.com/oparada1988/Ballista)** — a fast, native Linux controller for Elgato Stream Deck hardware.
 
 Ballista Market supports two plugin runtimes, clearly badged in the Store UI:
-- **`ballista` (Ballista Native):** First-class native Rust plugins running directly as isolated out-of-process binaries with zero Python runtime overhead (full keys, dials, and touchscreen support).
-- **`streamcontroller` (StreamController):** Existing StreamController plugins running seamlessly via Ballista's built-in standalone Compatibility Bridge (no StreamController installation required).
+- **`ballista` (Ballista Native):** First-class native Rust plugins running directly as isolated out-of-process binaries with zero Python runtime overhead (full keys, rotary dials, `200×100` per-dial touchscreen cards, full-width panoramic Touch Strip dashboards, and 30 FPS zero-disk `SetFrame` animations).
+- **`streamcontroller` (StreamController):** Existing StreamController plugins running seamlessly via Ballista's built-in standalone Compatibility Bridge — including panoramic Touch Strip plugins such as **TouchPulse** — with no StreamController installation required.
 
 ---
 
 ## Documentation & Starter Templates
 
 - **[Publishing Guide (`docs/PUBLISHING.md`)](./docs/PUBLISHING.md)** — end-to-end walkthrough for packaging, testing, validating, submitting, and updating plugins.
-- **[Migrating from StreamController (`docs/MIGRATING_FROM_STREAMCONTROLLER.md`)](./docs/MIGRATING_FROM_STREAMCONTROLLER.md)** — port an existing Python StreamController plugin to a Native Ballista Rust binary.
-- **[Contributing Guidelines (`CONTRIBUTING.md`)](./CONTRIBUTING.md)** — quick PR rules and licensing policy.
-- **Native Rust Starter Template:** [`templates/native-rust-plugin/`](./templates/native-rust-plugin) — ready-to-build Rust template with JSONL IPC protocol, key/dial/touchscreen handling, persistent settings, local packaging script, and GitHub Actions release workflow.
+- **[Migrating from StreamController (`docs/MIGRATING_FROM_STREAMCONTROLLER.md`)](./docs/MIGRATING_FROM_STREAMCONTROLLER.md)** — port an existing Python StreamController plugin (including panoramic Touch Strip plugins) to a Native Ballista Rust binary.
+- **[Contributing Guidelines (`CONTRIBUTING.md`)](./CONTRIBUTING.md)** — PR rules, symbolic action icon requirements, and licensing policy.
+- **Native Rust Starter Template:** [`templates/native-rust-plugin/`](./templates/native-rust-plugin) — ready-to-build Rust template covering the `Ballista v0.1.16+` JSONL protocol (`SetFrame` animations, key holds, 2-state actions, per-dial cards, panoramic `touch_strip` actions, collapsible `ExpanderRow`/`FontRow` Inspector controls, packaging script, and GitHub Actions release workflow).
 - **Market Catalog Entry Template:** [`templates/plugin-entry.json`](./templates/plugin-entry.json) — copy into `plugins/<your_plugin_id>/plugin.json` when submitting a PR.
-- **Production Native Reference Plugin:** **[Music Assistant for Ballista (`MASS`)](https://github.com/oparada1988/MASS)** — real-world Native Rust plugin showcasing async WebSockets (`/ws`), live artwork caching, custom `200×100` Stream Deck + dial cards, touchscreen skip zones, and 11 actions.
+- **Production Native Reference Plugins:**
+  - **[Music Assistant (`MASS`)](https://github.com/oparada1988/MASS)** — async WebSockets, live album artwork caching, `200×100` Stream Deck + dial cards, and touchscreen skip zones.
+  - **[OBS Studio (`Ballista-OBS`)](https://github.com/oparada1988/Ballista-OBS)** — 20–30 FPS zero-disk `SetFrame` VU meters, scene/source controls, and rotary audio mixers.
+  - **[Ballista Weather](https://github.com/oparada1988/Ballista-Weather)** — anti-aliased vector weather cards, 24-hour forecast scrubbing dials, and AQI/UV/radar gauges.
+  - **[Discord for Ballista](https://github.com/oparada1988/Ballista-Discord)** — multi-state toggles (`SetState`), voice channel telemetry, and live system accent adaptation (`theme_changed`).
 
 ---
 
-## Storefront Artwork Dimensions
+## Storefront Artwork & Icon Standards
 
-| Asset | Path in Plugin Repo | Recommended Size | Aspect Ratio |
+| Asset | Path in Plugin Repo | Recommended Size / Format | Aspect Ratio |
 | :--- | :--- | :--- | :---: |
-| **Plugin Icon** | `assets/icon.png` | `512 × 512 px` *(min `256 × 256`)* | `1:1` |
-| **Spotlight Banner** | `assets/thumbnail.png` | `1168 × 420 px` *(or `584 × 210`)* | `~2.78:1` |
-| **Screenshots (1–6)** | `store/screenshots/01-*.png` | `1920 × 1080 px` *(or `1280 × 720`)* | `16:9` |
-| **Action Icons** | `assets/<action>.png` | `512 × 512 px` *(min `144 × 144`)* | `1:1` |
+| **Plugin Icon** | `assets/icon.png` | `512 × 512 px` PNG *(min `256 × 256`)* | `1:1` |
+| **Spotlight Banner** | `assets/thumbnail.png` | `1168 × 420 px` PNG *(or `584 × 210`)* | `~2.78:1` |
+| **Screenshots (1–6)** | `store/screenshots/01-*.png` | `1920 × 1080 px` *(or `1280 × 720`)* PNG, WebP, or **animated GIF** | `16:9` |
+| **Sidebar Action Icons** | Freedesktop `*-symbolic` name or `assets/*-symbolic.svg` | `16 × 16` monochrome vector SVG | `1:1` |
+| **Hardware Key / Strip Art** *(optional)* | `assets/<art>.png` / `.gif` or live `SetFrame` | `144 × 144` (key), `200 × 100` (dial card), `800 × 100` / `1200 × 100` (Touch Strip) | Matches target |
+
+> **Symbolic Sidebar Icons Required:** Every action listed in Ballista's right-hand Actions sidebar must use a crisp monochrome symbolic icon (either a standard Freedesktop `*-symbolic` icon name or a custom monochrome `*-symbolic.svg` file) so it adapts automatically to Midnight Dark, System Dark, and System Light themes. Reserve rich full-color artwork and animations for the Store (`icon.png`, `thumbnail.png`, screenshots) and rendered Stream Deck LCD keys, dials, and Touch Strips.
+
+---
+
+## Surface Capabilities (`surfaces`)
+
+| Surface Value | Hardware Target | Notes |
+| :--- | :--- | :--- |
+| `"keys"` | All Stream Deck LCD keys & Foot Pedals | Supports static PNG/SVG/JPEG/WebP, animated `.gif` (up to 240 frames), 30 FPS `SetFrame`, key hold detection, multi-state keys, and independent Top/Center/Bottom multi-line labels. |
+| `"dials"` | Stream Deck + (4 dials), + XL (6 dials), Studio (2 encoders) | Supports turn delta, press/release, and per-dial LCD feedback. |
+| `"touchscreen"` | Stream Deck + / + XL per-dial `200×100` touchscreen cards | Individual dial-zone cards with normalized `(norm_x, norm_y)` tap zones. |
+| `"touch_strip"` | Stream Deck + (`800×100`) & + XL (`1200×100`) panoramic Touch Strip | **Exclusive full-width Touch Strip action** (`min_ballista_version: "0.1.16"`). Claims all dials, short/long touch taps, and optional swipe events on the page while masking underlying per-dial actions non-destructively. |
 
 ---
 
@@ -46,17 +64,17 @@ MyNativePlugin/
 ├── src/
 │   ├── main.rs
 │   └── protocol.rs
-├── assets/                  # Runtime deck icons + Store icon/banner
+├── assets/                  # Store icon/banner, symbolic sidebar SVGs, optional hardware art
 │   ├── icon.png             # 512×512 PNG
 │   ├── thumbnail.png        # 1168×420 Spotlight banner PNG
-│   └── *.png                # Action icons (512×512 PNG)
+│   └── *-symbolic.svg       # Optional custom monochrome sidebar action icons
 └── store/
-    └── screenshots/         # Up to 6 full-bleed 16:9 PNG/WebP screenshots
+    └── screenshots/         # Up to 6 full-bleed 16:9 PNG, WebP, or animated GIF screenshots
         ├── 01-overview.png
-        ├── 02-actions.png
+        ├── 02-actions.gif
         └── 03-settings.png
 ```
-*(In GitHub Releases, the packaged `.zip` ships `manifest.json`, `bin/linux-x86_64/<binary>`, `assets/*.png`, `LICENSE`, and `README.md`.)*
+*(In GitHub Releases, the packaged `.zip` ships `manifest.json`, `bin/linux-x86_64/<binary>`, `assets/*.png`, `assets/*.svg`, `LICENSE`, and `README.md`.)*
 
 ### StreamController-Compatible Plugin (Python)
 ```text
@@ -69,12 +87,11 @@ MyPlugin/
 ├── actions/                 # Action modules
 ├── backend/                 # Optional: RPyC backend service
 ├── locales/                 # Optional: en_US.json, etc.
-├── assets/                  # Runtime deck icons + SC-compatible icon/thumbnail
+├── assets/                  # Runtime deck icons + Store icon/thumbnail
 │   ├── icon.png             # 512×512 PNG
-│   ├── thumbnail.png        # 1168×420 Spotlight banner PNG
-│   └── action_*.png
+│   └── thumbnail.png        # 1168×420 Spotlight banner PNG
 └── store/
-    └── screenshots/         # Optional: up to 6 full-bleed 16:9 PNG/WebP screenshots
+    └── screenshots/         # Optional: up to 6 full-bleed 16:9 PNG, WebP, or GIF screenshots
 ```
 
 ---
@@ -86,11 +103,12 @@ To avoid PR merge conflicts, each plugin lives in its own folder under `plugins/
 ```text
 Ballista-Market/
 ├── plugins/
+│   ├── com_oparada_BallistaDiscord/plugin.json
 │   ├── com_oparada_BallistaOBS/plugin.json
 │   ├── com_oparada_BallistaWeather/plugin.json
-│   ├── com_oparada_DiscordSC/plugin.json
 │   ├── com_oparada_GoveeStreamController/plugin.json
-│   └── com_oparada_MusicAssistant/plugin.json
+│   ├── com_oparada_MusicAssistant/plugin.json
+│   └── com_oparada_TouchBarInfo/plugin.json
 ├── templates/
 │   ├── native-rust-plugin/
 │   └── plugin-entry.json
@@ -112,7 +130,7 @@ Ballista-Market/
 | `license` | Yes | `string` | SPDX license identifier (e.g. `"MIT"`, `"GPL-3.0-or-later"`, `"Apache-2.0"`). |
 | `version` | Yes | `string` | Semantic version without `v` prefix (e.g. `"1.0.0"`), matching `manifest.json`. |
 | `runtime` | Yes | `string` | `"ballista"` (Native Ballista) or `"streamcontroller"` (Compatibility Bridge). |
-| `min_ballista_version` | No | `string` | Minimum compatible Ballista version (e.g. `"0.1.0"`). |
+| `min_ballista_version` | No | `string` | Minimum compatible Ballista version (e.g. `"0.1.0"`, or `"0.1.16"` for `"touch_strip"` plugins). |
 | `category` | Yes | `string` | One of: `Utility`, `System`, `Audio`, `Streaming`, `Productivity`, `Developer`. |
 | `tags` | No | `string[]` | Extra keywords/tags displayed as highlights and used for discovery. |
 | `short_description` | No | `string` | Concise 1-line tagline shown under the detail title and on catalog cards. |
@@ -121,8 +139,8 @@ Ballista-Market/
 | `download_url` | Yes | `string` | Direct `https://` URL to the downloadable `.zip` archive (GitHub Release `.zip` for Native Rust plugins). |
 | `icon` | Yes | `string` | Direct `https://` URL to square PNG icon (`512×512`), or standard GTK symbolic icon name. |
 | `thumbnail` | Yes | `string` | Direct `https://` URL to Store Spotlight banner PNG (`1168×420`). |
-| `screenshots` | No | `string[]` | Up to 6 `https://` URLs to full-bleed `16:9` PNG/WebP screenshots (`1920×1080` or `1280×720`). |
-| `surfaces` | No | `string[]` | Supported hardware surfaces: `"keys"`, `"dials"`, `"touchscreen"`, `"touch_strip"`. |
+| `screenshots` | No | `string[]` | Up to 6 `https://` URLs to full-bleed `16:9` PNG, WebP, or animated GIF screenshots (`1920×1080` or `1280×720`). |
+| `surfaces` | No | `string[]` | Supported hardware surfaces: `"keys"`, `"dials"`, `"touchscreen"` (per-dial `200×100` cards), `"touch_strip"` (exclusive panoramic Touch Strip). |
 | `compatible_devices` | No | `string[]` | Supported Stream Deck models (`StreamDeckPlus`, `StreamDeckPlusXL`, `StreamDeckXL`, `StreamDeckMK2`, `StreamDeckMini`, `StreamDeckNeo`, `StreamDeckOriginal`, `StreamDeckPedal`, `StreamDeckStudio`). |
 | `actions` | No | `object[]` | Preview list of included actions (`{ "name", "description", "surfaces" }`). |
 | `rating` | No | `number \| null` | Optional community rating (`0.0`–`5.0`); cleanly hidden in UI when `null`. |
@@ -146,7 +164,7 @@ Spotlight banners at the top of the Ballista Store are computed automatically by
 ## How to Submit or Update a Plugin
 
 1. **Test Locally in Ballista First**
-   - Open Ballista → **Plugin Store** → **Install Local** and verify actions, Property Inspector rows, global settings, and hardware presses.
+   - Open Ballista → **Plugin Store** → **Install Local** and verify actions, Property Inspector rows, global settings, live frames/animations, and hardware presses.
 2. **Fork & Create `plugins/<your_plugin_id>/plugin.json`**
    - Copy `templates/plugin-entry.json` into `plugins/<your_plugin_id>/plugin.json` and fill in your plugin details.
 3. **Validate Locally**
@@ -156,7 +174,7 @@ Spotlight banners at the top of the Ballista Store are computed automatically by
    *(Optionally run `python3 scripts/build_catalog.py` to preview the compiled `catalog.json`.)*
 4. **Open a Pull Request**
    - Automated checks verify schema, unique IDs, valid categories/surfaces/devices, and live HTTPS asset URLs.
-   - Once merged to `main`, `build-catalog.yml` updates `catalog.json` automatically and Ballista users receive the new listing or one-click update.
+   - Once merged to `main`, `build-catalog.yml` updates `catalog.json` automatically and Ballista users receive the new listing or one-click update (with live hot-restart for Native Rust plugins).
 
 For full step-by-step instructions (including GitHub Release packaging, direct image URLs, and publishing version updates), see **[`docs/PUBLISHING.md`](./docs/PUBLISHING.md)**.
 

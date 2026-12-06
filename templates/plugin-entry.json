@@ -5,14 +5,14 @@
   "license": "GPL-3.0-or-later",
   "version": "1.0.0",
   "runtime": "ballista",
-  "min_ballista_version": "0.1.0",
+  "min_ballista_version": "0.1.16",
   "category": "Utility",
   "tags": [
     "Utility",
     "Native Rust"
   ],
   "short_description": "Concise one-line tagline shown under the Store title and on browse cards.",
-  "description": "Full plugin description displayed in the Detail page card.\n\nUse blank lines to separate paragraphs and highlight what your plugin does across LCD keys, Stream Deck + dials, and touchscreens.",
+  "description": "Full plugin description displayed in the Detail page card.\n\nUse blank lines to separate paragraphs and highlight what your plugin does across LCD keys, Stream Deck + dials, per-dial touchscreen cards, or panoramic Touch Strips.",
   "github_url": "https://github.com/yourhandle/MyPlugin",
   "download_url": "https://github.com/yourhandle/MyPlugin/releases/download/v1.0.0/MyPlugin-v1.0.0.zip",
   "icon": "https://raw.githubusercontent.com/yourhandle/MyPlugin/main/assets/icon.png",
@@ -37,12 +37,12 @@
   "actions": [
     {
       "name": "Counter",
-      "description": "Press key or turn dial to increment/decrement; tap LCD to reset",
+      "description": "Press key or turn dial to increment/decrement; hold key or tap LCD to reset",
       "surfaces": ["keys", "dials", "touchscreen"]
     },
     {
-      "name": "Quick Action",
-      "description": "Trigger a custom action with one press",
+      "name": "Quick Toggle",
+      "description": "Toggle a two-state action with one press",
       "surfaces": ["keys"]
     }
   ],

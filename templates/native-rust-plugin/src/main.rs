@@ -1,6 +1,9 @@
 mod protocol;
 
-use protocol::{BridgeActionMeta, BridgeCommand, BridgeConfigRow, BridgeEvent, HostEmitter};
+use protocol::{
+    BridgeActionMeta, BridgeActionStateMeta, BridgeCommand, BridgeConfigRow, BridgeEvent,
+    HostEmitter,
+};
 use serde::{Deserialize, Serialize};
 use serde_json::{json, Value};
 use std::collections::HashMap;
@@ -30,6 +33,11 @@ struct SlotState {
     action_id: String,
     settings: HashMap<String, Value>,
     count: i64,
+    active_state: usize,
+    strip_width: u32,
+    strip_height: u32,
+    dial_count: usize,
+    advanced_expanded: bool,
 }
 
 fn load_settings(data_dir: &Path) -> PluginSettings {
@@ -54,6 +62,39 @@ fn resolve_asset(plugin_dir: &Path, filename: &str) -> Option<String> {
 
 fn action_stem(action_id: &str) -> &str {
     action_id.rsplit("::").next().unwrap_or(action_id)
+}
+
+fn parse_hex_rgb(hex: &str) -> [u8; 3] {
+    let h = hex.trim().trim_start_matches('#');
+    if h.len() >= 6 {
+        let r = u8::from_str_radix(&h[0..2], 16).unwrap_or(145);
+        let g = u8::from_str_radix(&h[2..4], 16).unwrap_or(70);
+        let b = u8::from_str_radix(&h[4..6], 16).unwrap_or(255);
+        return [r, g, b];
+    }
+    [145, 70, 255]
+}
+
+/// Renders a crisp zero-disk RGBA frame (useful for live animated gauges, VU meters,
+/// 200×100 dial cards, or full-width 800×100 / 1200×100 panoramic Touch Strip bars).
+fn render_progress_rgba(width: u32, height: u32, fill_ratio: f32, accent: [u8; 3]) -> Vec<u8> {
+    let mut rgba = vec![0u8; (width as usize) * (height as usize) * 4];
+    let fill_w = ((width as f32) * fill_ratio.clamp(0.0, 1.0)) as u32;
+    for y in 0..height {
+        for x in 0..width {
+            let off = ((y * width + x) * 4) as usize;
+            let in_bar = y >= height.saturating_sub(14) && y < height.saturating_sub(4);
+            let px = if in_bar && x < fill_w {
+                [accent[0], accent[1], accent[2], 255]
+            } else if in_bar {
+                [38, 42, 54, 255]
+            } else {
+                [18, 20, 28, 230]
+            };
+            rgba[off..off + 4].copy_from_slice(&px);
+        }
+    }
+    rgba
 }
 
 fn build_plugin_settings_rows(cfg: &PluginSettings, status: &str) -> Vec<BridgeConfigRow> {
@@ -81,7 +122,7 @@ fn build_action_config_rows(inst: &SlotState) -> Vec<BridgeConfigRow> {
                 .and_then(|v| v.as_f64())
                 .unwrap_or(1.0);
             let mut r0 = BridgeConfigRow::new(0, "SpinRow", "Step Size");
-            r0.subtitle = "Amount added per key press or dial tick".into();
+            r0.subtitle = "Amount added per key press or dial tick (hold key to reset)".into();
             r0.min = 1.0;
             r0.max = 25.0;
             r0.step = 1.0;
@@ -93,12 +134,43 @@ fn build_action_config_rows(inst: &SlotState) -> Vec<BridgeConfigRow> {
 
             vec![r0, r1]
         }
+        "TouchStripBannerAction" => {
+            let color = inst
+                .settings
+                .get("accent_color")
+                .and_then(|v| v.as_str())
+                .unwrap_or("#9146ffff");
+            let font = inst
+                .settings
+                .get("font")
+                .and_then(|v| v.as_str())
+                .unwrap_or("Sans Bold 16");
+
+            let mut r0 = BridgeConfigRow::new(0, "ExpanderRow", "Strip Appearance");
+            r0.subtitle = format!(
+                "{}×{} panoramic strip ({} exclusive dials)",
+                inst.strip_width, inst.strip_height, inst.dial_count
+            );
+            r0.expanded = inst.advanced_expanded;
+
+            let mut r1 = BridgeConfigRow::new(1, "ColorRow", "Bar Color");
+            r1.color = color.to_string();
+            r1.depth = 1;
+            r1.visible = inst.advanced_expanded;
+
+            let mut r2 = BridgeConfigRow::new(2, "FontRow", "Display Font");
+            r2.text = font.to_string();
+            r2.depth = 1;
+            r2.visible = inst.advanced_expanded;
+
+            vec![r0, r1, r2]
+        }
         _ => {
             let label = inst
                 .settings
                 .get("label")
                 .and_then(|v| v.as_str())
-                .unwrap_or("Trigger");
+                .unwrap_or("Toggle");
             let mut r0 = BridgeConfigRow::new(0, "EntryRow", "Key Label");
             r0.text = label.to_string();
             vec![r0]
@@ -106,23 +178,48 @@ fn build_action_config_rows(inst: &SlotState) -> Vec<BridgeConfigRow> {
     }
 }
 
-fn render_slot(plugin_dir: &Path, emitter: &HostEmitter, slot: &str, inst: &SlotState) {
+fn render_slot(emitter: &HostEmitter, slot: &str, inst: &SlotState, accent_hex: &str) {
+    let accent = parse_hex_rgb(accent_hex);
     match action_stem(&inst.action_id) {
         "CounterAction" => {
-            if let Some(ic) = resolve_asset(plugin_dir, "counter.png") {
-                emitter.set_media(slot, &ic, Some(1.0));
-            }
-            emitter.set_label(slot, "center", &inst.count.to_string(), Some(20));
+            let is_dial = slot.ends_with("::dial_0")
+                || slot.ends_with("::dial_1")
+                || slot.ends_with("::dial_2")
+                || slot.ends_with("::dial_3")
+                || slot.ends_with("::dial_4")
+                || slot.ends_with("::dial_5")
+                || slot.contains("::dial_");
+            let (w, h) = if is_dial { (200, 100) } else { (120, 120) };
+            let ratio = ((inst.count.rem_euclid(100)) as f32) / 100.0;
+            let frame = render_progress_rgba(w, h, ratio, accent);
+            emitter.set_frame_rgba(slot, w, h, &frame);
+            emitter.set_label(slot, "center", &inst.count.to_string(), Some(22));
+        }
+        "TouchStripBannerAction" => {
+            let strip_accent = inst
+                .settings
+                .get("accent_color")
+                .and_then(|v| v.as_str())
+                .map(parse_hex_rgb)
+                .unwrap_or(accent);
+            let ratio = ((inst.count.clamp(0, 100)) as f32) / 100.0;
+            let frame = render_progress_rgba(inst.strip_width, inst.strip_height, ratio, strip_accent);
+            emitter.set_frame_rgba(slot, inst.strip_width, inst.strip_height, &frame);
         }
         _ => {
-            if let Some(ic) = resolve_asset(plugin_dir, "quick_action.png") {
-                emitter.set_media(slot, &ic, Some(1.0));
-            }
+            let state_accent = if inst.active_state == 1 {
+                accent
+            } else {
+                [80, 86, 102]
+            };
+            let frame = render_progress_rgba(120, 120, inst.active_state as f32, state_accent);
+            emitter.set_state(slot, inst.active_state);
+            emitter.set_frame_rgba(slot, 120, 120, &frame);
             let lbl = inst
                 .settings
                 .get("label")
                 .and_then(|v| v.as_str())
-                .unwrap_or("Trigger");
+                .unwrap_or("Toggle");
             emitter.set_label(slot, "bottom", lbl, Some(12));
         }
     }
@@ -138,6 +235,7 @@ fn main() {
 
     let mut cfg = load_settings(&data_dir);
     let mut status = "Ready".to_string();
+    let mut accent_hex = "#9146ff".to_string();
     let mut slots: HashMap<String, SlotState> = HashMap::new();
     let emitter = HostEmitter::new();
 
@@ -153,8 +251,8 @@ fn main() {
 
         match cmd.cmd.as_str() {
             "init_plugin" => {
-                // Ballista Plugin Standard: always use monochrome symbolic icons in the Actions sidebar
-                // (Freedesktop `-symbolic` names or custom `*-symbolic.svg` files).
+                // Ballista Plugin Standard: ALWAYS use monochrome symbolic icons in the Actions sidebar
+                // (Freedesktop `-symbolic` names via `icon_name`, or custom `*-symbolic.svg` via `icon_path`).
                 emitter.emit(&BridgeEvent::PluginInitialized {
                     plugin_id: PLUGIN_ID.to_string(),
                     plugin_name: PLUGIN_NAME.to_string(),
@@ -170,35 +268,79 @@ fn main() {
                             supports_key: true,
                             supports_dial: true,
                             supports_touchscreen: true,
+                            supports_touch_strip: false,
+                            states: Vec::new(),
                         },
                         BridgeActionMeta {
                             action_id: format!("{PLUGIN_ID}::QuickAction"),
-                            action_name: "Quick Action".into(),
+                            action_name: "Quick Toggle".into(),
                             icon_path: String::new(),
                             icon_name: "system-run-symbolic".into(),
                             supports_key: true,
                             supports_dial: false,
                             supports_touchscreen: false,
+                            supports_touch_strip: false,
+                            states: vec![
+                                BridgeActionStateMeta {
+                                    label: "Off".into(),
+                                    default_icon: String::new(),
+                                },
+                                BridgeActionStateMeta {
+                                    label: "On".into(),
+                                    default_icon: String::new(),
+                                },
+                            ],
+                        },
+                        BridgeActionMeta {
+                            action_id: format!("{PLUGIN_ID}::TouchStripBannerAction"),
+                            action_name: "Touch Strip Bar".into(),
+                            icon_path: String::new(),
+                            icon_name: "view-dual-symbolic".into(),
+                            supports_key: false,
+                            supports_dial: false,
+                            supports_touchscreen: false,
+                            supports_touch_strip: true,
+                            states: Vec::new(),
                         },
                     ],
                 });
             }
+            "theme_changed" => {
+                if let Some(c) = cmd.color {
+                    accent_hex = c;
+                    for (slot, inst) in &slots {
+                        render_slot(&emitter, slot, inst, &accent_hex);
+                    }
+                }
+            }
             "create_action" => {
                 if let (Some(slot), Some(action_id)) = (cmd.slot, cmd.action_id) {
                     let settings = cmd.settings.unwrap_or_default();
-                    let count = settings.get("count").and_then(|v| v.as_i64()).unwrap_or(0);
+                    let count = settings.get("count").and_then(|v| v.as_i64()).unwrap_or(50);
                     let inst = SlotState {
                         action_id,
                         settings,
                         count,
+                        active_state: 0,
+                        strip_width: cmd.strip_width.unwrap_or(800),
+                        strip_height: cmd.strip_height.unwrap_or(100),
+                        dial_count: cmd.dial_count.unwrap_or(4),
+                        advanced_expanded: false,
                     };
                     let rows = build_action_config_rows(&inst);
-                    render_slot(&plugin_dir, &emitter, &slot, &inst);
+                    render_slot(&emitter, &slot, &inst, &accent_hex);
                     emitter.emit(&BridgeEvent::ActionConfigRows {
                         slot: slot.clone(),
                         rows,
                     });
                     slots.insert(slot, inst);
+                }
+            }
+            "refresh_slot" => {
+                if let Some(slot) = cmd.slot {
+                    if let Some(inst) = slots.get(&slot) {
+                        render_slot(&emitter, &slot, inst, &accent_hex);
+                    }
                 }
             }
             "destroy_action" => {
@@ -263,6 +405,28 @@ fn main() {
                                     inst.settings.insert("step".into(), json!(val.clamp(1.0, 25.0)));
                                 }
                             }
+                            "TouchStripBannerAction" => match cmd.index.unwrap_or(usize::MAX) {
+                                0 => {
+                                    if let Some(exp) = cmd.active {
+                                        inst.advanced_expanded = exp;
+                                        emitter.highlight_dials(
+                                            &slot,
+                                            if exp { vec![0, 1] } else { Vec::new() },
+                                        );
+                                    }
+                                }
+                                1 => {
+                                    if let Some(c) = cmd.color {
+                                        inst.settings.insert("accent_color".into(), json!(c));
+                                    }
+                                }
+                                2 => {
+                                    if let Some(f) = cmd.text {
+                                        inst.settings.insert("font".into(), json!(f));
+                                    }
+                                }
+                                _ => {}
+                            },
                             "QuickAction" if cmd.index == Some(0) => {
                                 if let Some(txt) = cmd.text {
                                     inst.settings.insert("label".into(), json!(txt));
@@ -271,7 +435,11 @@ fn main() {
                             _ => {}
                         }
                         emitter.set_settings(&slot, inst.settings.clone());
-                        render_slot(&plugin_dir, &emitter, &slot, inst);
+                        render_slot(&emitter, &slot, inst, &accent_hex);
+                        emitter.emit(&BridgeEvent::ActionConfigRows {
+                            slot,
+                            rows: build_action_config_rows(inst),
+                        });
                     }
                 }
             }
@@ -282,7 +450,7 @@ fn main() {
                             inst.count = 0;
                             inst.settings.insert("count".into(), json!(0));
                             emitter.set_settings(&slot, inst.settings.clone());
-                            render_slot(&plugin_dir, &emitter, &slot, inst);
+                            render_slot(&emitter, &slot, inst, &accent_hex);
                             emitter.emit(&BridgeEvent::ActionConfigRows {
                                 slot,
                                 rows: build_action_config_rows(inst),
@@ -292,20 +460,44 @@ fn main() {
                 }
             }
             "key_event" => {
-                if cmd.event.as_deref() == Some("down") {
-                    if let Some(slot) = cmd.slot {
-                        if let Some(inst) = slots.get_mut(&slot) {
-                            if action_stem(&inst.action_id) == "CounterAction" {
-                                let step = inst.settings.get("step").and_then(|v| v.as_f64()).unwrap_or(1.0) as i64;
-                                inst.count += step;
-                                inst.settings.insert("count".into(), json!(inst.count));
-                                emitter.set_settings(&slot, inst.settings.clone());
-                                render_slot(&plugin_dir, &emitter, &slot, inst);
-                                emitter.emit(&BridgeEvent::ActionConfigRows {
-                                    slot,
-                                    rows: build_action_config_rows(inst),
-                                });
+                if let Some(slot) = cmd.slot {
+                    if let Some(inst) = slots.get_mut(&slot) {
+                        let ev = cmd.event.as_deref().unwrap_or("");
+                        match action_stem(&inst.action_id) {
+                            "CounterAction" => match ev {
+                                "short_up" | "down" if ev == "down" => {
+                                    let step = inst
+                                        .settings
+                                        .get("step")
+                                        .and_then(|v| v.as_f64())
+                                        .unwrap_or(1.0)
+                                        as i64;
+                                    inst.count += step;
+                                    inst.settings.insert("count".into(), json!(inst.count));
+                                    emitter.set_settings(&slot, inst.settings.clone());
+                                    render_slot(&emitter, &slot, inst, &accent_hex);
+                                    emitter.emit(&BridgeEvent::ActionConfigRows {
+                                        slot,
+                                        rows: build_action_config_rows(inst),
+                                    });
+                                }
+                                "hold" => {
+                                    inst.count = 0;
+                                    inst.settings.insert("count".into(), json!(0));
+                                    emitter.set_settings(&slot, inst.settings.clone());
+                                    render_slot(&emitter, &slot, inst, &accent_hex);
+                                    emitter.emit(&BridgeEvent::ActionConfigRows {
+                                        slot,
+                                        rows: build_action_config_rows(inst),
+                                    });
+                                }
+                                _ => {}
+                            },
+                            "QuickAction" if ev == "down" => {
+                                inst.active_state = 1 - inst.active_state;
+                                render_slot(&emitter, &slot, inst, &accent_hex);
                             }
+                            _ => {}
                         }
                     }
                 }
@@ -314,20 +506,50 @@ fn main() {
                 if let Some(slot) = cmd.slot {
                     if let Some(inst) = slots.get_mut(&slot) {
                         if action_stem(&inst.action_id) == "CounterAction" {
-                            let step = inst.settings.get("step").and_then(|v| v.as_f64()).unwrap_or(1.0) as i64;
+                            let step = inst
+                                .settings
+                                .get("step")
+                                .and_then(|v| v.as_f64())
+                                .unwrap_or(1.0) as i64;
                             match cmd.event.as_deref().unwrap_or("") {
                                 "turn" => inst.count += (cmd.delta.unwrap_or(0) as i64) * step,
                                 "press" => inst.count += step,
-                                "tap" => inst.count = 0, // Tap touchscreen to reset
+                                "tap" | "long_tap" => inst.count = 0,
                                 _ => {}
                             }
                             inst.settings.insert("count".into(), json!(inst.count));
                             emitter.set_settings(&slot, inst.settings.clone());
-                            render_slot(&plugin_dir, &emitter, &slot, inst);
+                            render_slot(&emitter, &slot, inst, &accent_hex);
                             emitter.emit(&BridgeEvent::ActionConfigRows {
                                 slot,
                                 rows: build_action_config_rows(inst),
                             });
+                        }
+                    }
+                }
+            }
+            "touch_strip_event" => {
+                if let Some(slot) = cmd.slot {
+                    if let Some(inst) = slots.get_mut(&slot) {
+                        if action_stem(&inst.action_id) == "TouchStripBannerAction" {
+                            match cmd.event.as_deref().unwrap_or("") {
+                                "dial_turn" => {
+                                    let delta = (cmd.delta.unwrap_or(0) as i64) * 5;
+                                    inst.count = (inst.count + delta).clamp(0, 100);
+                                }
+                                "dial_press" => inst.count = 50,
+                                "tap" | "long_tap" => {
+                                    if let Some(nx) = cmd.norm_x {
+                                        inst.count = (nx * 100.0).round().clamp(0.0, 100.0) as i64;
+                                    }
+                                }
+                                "swipe_left" => inst.count = (inst.count - 25).clamp(0, 100),
+                                "swipe_right" => inst.count = (inst.count + 25).clamp(0, 100),
+                                _ => {}
+                            }
+                            inst.settings.insert("count".into(), json!(inst.count));
+                            emitter.set_settings(&slot, inst.settings.clone());
+                            render_slot(&emitter, &slot, inst, &accent_hex);
                         }
                     }
                 }

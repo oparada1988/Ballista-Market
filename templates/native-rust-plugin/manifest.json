@@ -5,7 +5,7 @@
   "author": "yourhandle",
   "license": "GPL-3.0-or-later",
   "runtime": "ballista",
-  "min_ballista_version": "0.1.0",
+  "min_ballista_version": "0.1.16",
   "repository": "https://github.com/yourhandle/MyPlugin",
   "entrypoint": {
     "linux-x86_64": "bin/linux-x86_64/ballista-my-plugin",
@@ -14,7 +14,7 @@
   "icon": "assets/icon.png",
   "thumbnail": "assets/thumbnail.png",
   "short_description": "A fast native Rust plugin for Ballista.",
-  "description": "Starter template demonstrating Native Ballista Rust plugin actions across LCD keys, Stream Deck + rotary dials, and touchscreen taps.",
+  "description": "Starter template demonstrating Native Ballista Rust plugin actions across LCD keys, Stream Deck + rotary dials, per-dial touchscreen cards, and full-width panoramic Touch Strip actions.",
   "tags": [
     "Utility",
     "Native Rust"
@@ -22,22 +22,30 @@
   "surfaces": [
     "keys",
     "dials",
-    "touchscreen"
+    "touchscreen",
+    "touch_strip"
   ],
   "actions": [
     {
       "id": "com_yourhandle_MyPlugin::CounterAction",
       "name": "Counter",
-      "description": "Increment on key press or dial turn; tap touchscreen to reset",
-      "icon": "assets/counter.png",
+      "description": "Increment on key press or dial turn; hold key or tap LCD to reset",
+      "icon": "list-add-symbolic",
       "surfaces": ["keys", "dials", "touchscreen"]
     },
     {
       "id": "com_yourhandle_MyPlugin::QuickAction",
-      "name": "Quick Action",
-      "description": "Single-press LCD key example with configurable label",
-      "icon": "assets/quick_action.png",
+      "name": "Quick Toggle",
+      "description": "Two-state LCD key example with per-state custom icon protection",
+      "icon": "system-run-symbolic",
       "surfaces": ["keys"]
+    },
+    {
+      "id": "com_yourhandle_MyPlugin::TouchStripBannerAction",
+      "name": "Touch Strip Bar",
+      "description": "Exclusive full-width panoramic Touch Strip example (800×100 / 1200×100)",
+      "icon": "view-dual-symbolic",
+      "surfaces": ["touch_strip"]
     }
   ]
 }
