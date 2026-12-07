@@ -3,7 +3,7 @@
   "name": "WaveController",
   "author": "oparada1988",
   "license": "GPL-3.0-or-later",
-  "version": "1.0.0",
+  "version": "1.0.1",
   "runtime": "ballista",
   "min_ballista_version": "0.1.0",
   "category": "Audio",
@@ -15,15 +15,16 @@
     "VU Meter",
     "Native Rust"
   ],
-  "short_description": "Official native Rust WaveController mixer with 30 FPS stereo VU dials, Wave & DX styles, DSP FX toggles, and Elgato Wave hardware controls.",
-  "description": "The official native Rust WaveController control suite for Ballista — communicating directly with WaveController's Unix IPC socket at 30 FPS with zero Python bridge overhead.\n\nFeatures Wave and DX Stream Deck + dial cards with critically damped stereo VU meters, strict zero-bleed canonical routing, live Ballista & mix accent color synchronization, stacked 48V phantom power and volume-link touch controls, physical output device cycling, 2-state LCD keys for Stream Deck XL/MK2/Mini/Neo, real-time DSP FX rack and per-effect toggles (HPF, AI Denoise, Noise Gate, Vocal EQ, Compressor, De-Esser, Peak Limiter, and LV2 plugins), Elgato Wave Monitor Mix and hardware toggles, and Compact Mode switching.",
+  "short_description": "Official native Rust WaveController mixer with 30 FPS stereo VU dials, mirrored game artwork, Wave & DX styles, DSP FX toggles, and Elgato Wave hardware controls.",
+  "description": "The official native Rust WaveController control suite for Ballista — communicating directly with WaveController's Unix IPC socket at 30 FPS with zero Python bridge overhead.\n\nFeatures Wave and DX Stream Deck + dial cards with critically damped stereo VU meters, automatic game channel artwork backgrounds mirroring WaveController's banner & Hide Title Overlay settings across dials and keys, strict zero-bleed canonical routing, live Ballista & mix accent color synchronization, stacked 48V phantom power and volume-link touch controls, physical output device cycling, 2-state LCD keys for Stream Deck XL/MK2/Mini/Neo, real-time DSP FX rack and per-effect toggles (HPF, AI Denoise, Noise Gate, Vocal EQ, Compressor, De-Esser, Peak Limiter, and LV2 plugins), Elgato Wave Monitor Mix and hardware toggles, and Compact Mode switching.",
   "github_url": "https://github.com/oparada1988/Ballista-WaveController",
-  "download_url": "https://github.com/oparada1988/Ballista-WaveController/releases/download/v1.0.0/Ballista-WaveController-v1.0.0.zip",
+  "download_url": "https://github.com/oparada1988/Ballista-WaveController/releases/download/v1.0.1/Ballista-WaveController-v1.0.1.zip",
   "icon": "https://raw.githubusercontent.com/oparada1988/Ballista-WaveController/main/assets/icon.png",
   "thumbnail": "https://raw.githubusercontent.com/oparada1988/Ballista-WaveController/main/assets/thumbnail.png",
   "screenshots": [
     "https://raw.githubusercontent.com/oparada1988/Ballista-WaveController/main/store/screenshots/01-wave-dials.png",
-    "https://raw.githubusercontent.com/oparada1988/Ballista-WaveController/main/store/screenshots/02-dx-dials-and-keys.png"
+    "https://raw.githubusercontent.com/oparada1988/Ballista-WaveController/main/store/screenshots/02-dx-dials-and-keys.png",
+    "https://raw.githubusercontent.com/oparada1988/Ballista-WaveController/main/store/screenshots/03-game-art.png"
   ],
   "surfaces": [
     "keys",
