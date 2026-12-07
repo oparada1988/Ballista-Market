@@ -238,9 +238,10 @@ Every command arrives as one JSON object on `stdin` with `"cmd"`:
 | `cmd` | Key Fields | When Sent / Expected Behavior |
 | :--- | :--- | :--- |
 | `"init_plugin"` | `plugin_id`, `plugin_path` | Sent once on launch (and on plugin reload). Emit `plugin_initialized` with all action metadata. |
-| `"create_action"` | `slot`, `plugin_id`, `action_id`, `settings`, `strip_width?`, `strip_height?`, `dial_count?` | Action placed on active page or profile loaded. Store slot state, proactively emit `action_config_rows`, and render initial visuals (`set_media` / `set_state` / `set_frame`). |
+| `"create_action"` | `slot`, `plugin_id`, `action_id`, `settings`, `rows?`, `cols?`, `key_width?`, `key_height?`, `strip_width?`, `strip_height?`, `dial_count?` | Action placed on active page or profile loaded. Store slot state (and optional deck grid/resolution metadata added in v0.1.18+), proactively emit `action_config_rows`, and render initial visuals (`set_media` / `set_state` / `set_frame`). |
 | `"destroy_action"` | `slot` | Action deleted or replaced. Remove slot and stop any slot-specific timers/subscriptions. |
 | `"clear_device_actions"` | `slot` *(contains `device_key`)* | Device changed page/profile or disconnected. Drop all slots starting with `"{device_key}::"`. |
+| `"device_sleep"` | `slot` *(contains `device_key`)*, `sleeping` (`bool`) | *(v0.1.18+)* Sent when a deck sleeps/wakes, the desktop screen locks/unlocks, or the system suspends/resumes. Pause active `set_frame` animation timers for `"{device_key}::*"` while `sleeping == true` so your plugin uses 0% CPU while asleep. |
 | `"update_action_settings"` | `slot`, `settings` | Persisted settings updated externally (e.g. profile reload). Replace slot settings and re-render. |
 | `"refresh_slot"` | `slot` | User clicked **Reset Icon** in Appearance. Re-emit default `set_media` (for all states), `set_state`, and live frame. |
 | `"get_action_config_rows"` | `slot` | Inspector opened for this slot. Emit `action_config_rows`. |
@@ -278,8 +279,8 @@ Write one JSON object per line to `stdout` with `"event"`:
 | :--- | :--- | :--- |
 | `"plugin_initialized"` | `plugin_id`, `plugin_name`, `has_settings`, `selector_icon_path`, `selector_icon_name`, `actions: Vec<BridgeActionMeta>` | Registers the plugin and all actions (including `states` and surface caps). |
 | `"plugin_init_error"` | `plugin_id`, `error`, `traceback?` | Reports a fatal startup error to Ballista. |
-| `"set_media"` | `slot`, `media_path`, `size?`, `valign?`, `halign?`, `state?` | Sets a static PNG/SVG/JPEG/WebP or animated `.gif` (up to 240 frames) for the active state or a specific `state: 0 \| 1`. Skips states with `custom_icon_override`. |
-| `"set_frame"` | `slot`, `data` *(base64)*, `format?` (`"rgba"` \| `"png"` \| `"jpeg"`), `width?`, `height?`, `x?`, `y?` | Streams a zero-disk live frame directly to Canvas + Stream Deck hardware. `"rgba"` requires `width` & `height` (`len == width * height * 4`). Optional `(x, y)` pushes a partial dirty-rect onto a Touch Strip. Automatically skipped when `custom_icon_override` is active on keys/dials. |
+| `"set_media"` | `slot`, `media_path`, `size?`, `valign?`, `halign?`, `state?`, `transition?` | Sets a static PNG/SVG/JPEG/WebP or animated **GIF / WebP / APNG** (up to 240 frames) for the active state or a specific `state: 0 \| 1`. Optional `transition` *(v0.1.18+)* smoothly animates static image swaps on the host. Skips states with `custom_icon_override`. |
+| `"set_frame"` | `slot`, `data` *(base64)*, `format?` (`"rgba"` \| `"png"` \| `"jpeg"`), `width?`, `height?`, `x?`, `y?`, `transition?` | Streams a zero-disk live frame directly to Canvas + Stream Deck hardware. `"rgba"` requires `width` & `height` (`len == width * height * 4`). Optional `(x, y)` pushes a partial dirty-rect onto a Touch Strip. Optional `transition` *(v0.1.18+)* triggers a host-driven 60 FPS Canvas / ~30 FPS hardware transition from the slot's previous frame. Automatically skipped when `custom_icon_override` is active on keys/dials. |
 | `"set_state"` | `slot`, `state` (`0` \| `1`) | Switches a multi-state key's active state, updating the Inspector dots, Canvas, and hardware. |
 | `"set_label"` | `slot`, `text`, `position?` (`"top"` \| `"center"` \| `"bottom"`), `color?` (`"#RRGGBB"` or `[r,g,b]`), `font_size?`, `font_family?` | Updates a key/dial text label slot (respects user label overrides). Pass `text: ""` to clear. |
 | `"set_background_color"` | `slot`, `color` (`"#RRGGBB"` or `[r,g,b]`) | Sets the key/dial background fill color (skipped if `custom_icon_override` is active). |
@@ -288,16 +289,58 @@ Write one JSON object per line to `stdout` with `"event"`:
 | `"plugin_settings_rows"` | `plugin_id`, `rows: Vec<BridgeConfigRow>` | Renders native controls inside the global **Plugin Settings (`⚙`)** dialog. |
 | `"highlight_dials"` | `slot?`, `dials: Vec<usize>` | Highlights specific rotary dials on Ballista's Studio Canvas (pass `[]` to clear). |
 | `"set_brightness"` | `slot?`, `brightness?` (`0..=100`), `delta?` (`i16`) | Adjusts hardware backlight brightness for the slot's device. |
-| `"request_file_picker"` | `slot`, `current_path`, `title` | Opens a native GTK4 image picker (`*.png`, `*.jpg`, `*.jpeg`, `*.webp`, `*.gif`); result returns in `cmd: "file_picked"`. |
+| `"request_file_picker"` | `slot`, `current_path`, `title` | Opens a native GTK4 image picker (`*.png`, `*.apng`, `*.jpg`, `*.jpeg`, `*.webp`, `*.gif`); result returns in `cmd: "file_picked"`. |
 | `"show_error"` / `"hide_error"` | `slot`, `duration?` *(seconds)* | Reports/clears an action error state in Ballista logs. |
 | `"notification"` | `icon`, `title`, `body` | Logs/emits a plugin status notification. |
 
-### Performance Best Practice — Avoid Idle Frame Loops
+### Animations, Host-Driven Transitions & Hardware Limits (v0.1.18+)
 
-Ballista's `SetFrame` pipeline supports 20–30 FPS for active VU meters and gauges, **but idle actions should emit 0 FPS**:
-- Only render and emit `set_frame` when state actually changes (keep a lightweight state signature per slot) or during brief one-shot animations.
-- Recommended render resolutions: **`120×120` or `144×144`** for LCD keys, **`200×100`** for per-dial cards, **`800×100`** (Stream Deck +) or **`1200×100`** (Stream Deck + XL) for panoramic Touch Strips (always read `strip_width` / `strip_height` from `create_action`).
-- For transparent keys/Touch Strips, emit RGBA (or RGBA PNG) with alpha — Ballista composites your frame over user background colors or Touch Strip wallpapers automatically.
+Ballista gives plugin developers **three tiers of animation** depending on how much control you need — set `"min_ballista_version": "0.1.18"` in `manifest.json` if you rely on host transitions, animated WebP/APNG, `device_sleep`, or grid/key resolution metadata:
+
+#### 1. Zero-Effort Host-Driven Transitions (`transition` on `set_frame` & `set_media`)
+For carousels, flip cards, toggle pops, scene switches, or metric refreshes, emit **one single destination frame** with `"transition"` and let Ballista composite the in-between frames at **60 FPS on Studio Canvas** and **~30 FPS on Stream Deck hardware** with zero extra IPC traffic:
+
+```rust
+use crate::protocol::BridgeTransition;
+
+// Smooth horizontal carousel slide into a new RGBA frame (220 ms default, clamped 60..=1500 ms)
+emitter.set_frame_rgba_with_transition(
+    slot,
+    120,
+    120,
+    &next_rgba,
+    BridgeTransition::new("slide_left", Some(220)),
+);
+
+// Or animate directly between two static PNG/WebP icons on set_media:
+emitter.set_media_with_transition(
+    slot,
+    &next_icon_path,
+    Some(1.0),
+    BridgeTransition::new("pop", Some(200)),
+);
+```
+
+Supported `"kind"` values:
+- `"crossfade"` — smooth cubic ease-out alpha blend
+- `"slide_left"` / `"slide_right"` / `"slide_up"` / `"slide_down"` — crisp directional carousel push
+- `"pop"` — spring overshoot zoom-in (`ease_out_back`)
+- `"flip_x"` / `"flip_y"` — 3D horizontal or vertical card flip with perspective shading
+- `"wipe_up"` / `"wipe_right"` — soft-feathered curtain wipe
+
+If a user turns a dial or presses a button rapidly while a transition is still mid-flight, Ballista automatically captures the exact in-flight pixel state and blends seamlessly into the new destination without snapping.
+
+#### 2. Full-Alpha Animated GIF, WebP & APNG (`set_media`)
+Pass any multi-frame **`.gif`**, animated **`.webp`**, **`.apng`**, or animated **`.png`** (up to 240 frames) to `set_media` — Ballista decodes and loops it smoothly across hardware keys, Touch Strip wallpapers, Studio Canvas, and Inspector previews with full alpha transparency composited cleanly over hardware black.
+
+#### 3. Custom Procedural & Spring Animations (`set_frame`)
+For custom particle bursts, audio spectrum visualizers, fluid gauges, scrolling tickers, or multi-key matrix choreography (using `rows`, `cols`, `key_width`, `key_height` from `create_action`):
+
+- **Hardware throughput limits:** Stream Deck USB HID endpoints comfortably sustain **25–30 FPS per LCD key**, **~30 FPS per `200×100` dial segment**, and **~20–25 FPS for a full `800×100` / `1200×100` Touch Strip** (use dirty-rect `(x, y)` partial updates on Touch Strips whenever only one dial region is animating).
+- **Avoid idle frame loops (0 FPS when idle):** Only emit `set_frame` when state actually changes or during an active animation burst, then stop ticking once settled.
+- **Respect `device_sleep`:** When `cmd: "device_sleep"` arrives with `sleeping: true`, pause animation timers for that device prefix (`"{device_key}::"`) until `sleeping: false` arrives.
+- **Pre-render & blit for silky scrolling:** When animating cards with text or vector paths (like Ballista's built-in Calendar), cache rendered card RGBA pixel buffers and blit/offset them per frame rather than re-shaping fonts at 30 FPS.
+- **Recommended render sizes:** Match `key_width × key_height` from `create_action` (or **`120×120`** default for keys), **`200×100`** for per-dial cards, and **`strip_width × strip_height`** (`800×100` / `1200×100`) for panoramic Touch Strips. Emit RGBA (or RGBA PNG) with transparency so Ballista composites automatically over custom key colors or sliced Touch Strip wallpapers.
 
 ---
 

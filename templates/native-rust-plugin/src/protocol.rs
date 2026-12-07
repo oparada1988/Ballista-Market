@@ -192,6 +192,22 @@ pub struct BridgeCommand {
     /// `true` when a Touch Strip press was held (long tap).
     #[serde(default)]
     pub is_long: Option<bool>,
+    /// Key matrix row count sent in `create_action` (e.g. `2` on SD+, `4` on SD XL / + XL).
+    /// Requires Ballista v0.1.18+.
+    #[serde(default)]
+    pub rows: Option<usize>,
+    /// Key matrix column count sent in `create_action` (e.g. `4` on SD+, `8` on SD XL, `9` on + XL).
+    /// Requires Ballista v0.1.18+.
+    #[serde(default)]
+    pub cols: Option<usize>,
+    /// Native hardware LCD key width in pixels sent in `create_action` (e.g. `120` on SD+, `96` on XL, `72` on MK.2).
+    /// Requires Ballista v0.1.18+.
+    #[serde(default)]
+    pub key_width: Option<u32>,
+    /// Native hardware LCD key height in pixels sent in `create_action`.
+    /// Requires Ballista v0.1.18+.
+    #[serde(default)]
+    pub key_height: Option<u32>,
     /// Hardware Touch Strip width sent in `create_action` (`800` on SD+, `1200` on SD+ XL).
     #[serde(default)]
     pub strip_width: Option<u32>,
@@ -201,9 +217,36 @@ pub struct BridgeCommand {
     /// Physical dial count sent in `create_action` (`4` on SD+, `6` on SD+ XL).
     #[serde(default)]
     pub dial_count: Option<usize>,
+    /// Sent with `cmd: "device_sleep"` (`true` when deck sleeps / screen locks / suspends, `false` on wake).
+    /// Requires Ballista v0.1.18+.
+    #[serde(default)]
+    pub sleeping: Option<bool>,
     /// Selected file path returned by Ballista in `file_picked` (after `RequestFilePicker`).
     #[serde(default)]
     pub file_path: Option<String>,
+}
+
+/// Optional host-driven transition applied when a new `set_frame` or `set_media` visual arrives
+/// (Ballista v0.1.18+). The host interpolates at 60 FPS on Studio Canvas and ~30 FPS on hardware
+/// with zero extra IPC frames.
+#[derive(Debug, Deserialize, Serialize, Clone, PartialEq, Eq)]
+pub struct BridgeTransition {
+    /// One of `"crossfade"`, `"slide_left"`, `"slide_right"`, `"slide_up"`, `"slide_down"`,
+    /// `"pop"`, `"flip_x"`, `"flip_y"`, `"wipe_up"`, `"wipe_right"`.
+    pub kind: String,
+    /// Duration in milliseconds (clamped by Ballista to `60..=1500` ms; defaults to `220` ms).
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub duration_ms: Option<u32>,
+}
+
+#[allow(dead_code)]
+impl BridgeTransition {
+    pub fn new(kind: &str, duration_ms: Option<u32>) -> Self {
+        Self {
+            kind: kind.to_string(),
+            duration_ms,
+        }
+    }
 }
 
 /// Outbound JSONL events emitted by your plugin over `stdout`.
@@ -227,7 +270,7 @@ pub enum BridgeEvent {
         #[serde(skip_serializing_if = "String::is_empty")]
         traceback: String,
     },
-    /// Static or animated GIF file path rendered onto a key or dial slot.
+    /// Static image or animated GIF / WebP / APNG file path rendered onto a key or dial slot.
     #[serde(rename = "set_media")]
     SetMedia {
         slot: String,
@@ -240,6 +283,9 @@ pub enum BridgeEvent {
         halign: Option<f64>,
         #[serde(skip_serializing_if = "Option::is_none")]
         state: Option<usize>,
+        /// Optional host-driven transition into this static image (Ballista v0.1.18+).
+        #[serde(skip_serializing_if = "Option::is_none")]
+        transition: Option<BridgeTransition>,
     },
     /// High-frequency zero-disk live frame (20–30 FPS VU meters, waveforms, animated icons,
     /// `200×100` dial cards, or full/partial panoramic Touch Strip frames).
@@ -259,6 +305,9 @@ pub enum BridgeEvent {
         x: Option<u16>,
         #[serde(skip_serializing_if = "Option::is_none")]
         y: Option<u16>,
+        /// Optional host-driven transition from the slot's previous frame into this frame (Ballista v0.1.18+).
+        #[serde(skip_serializing_if = "Option::is_none")]
+        transition: Option<BridgeTransition>,
     },
     #[serde(rename = "set_label")]
     SetLabel {
@@ -385,6 +434,26 @@ impl HostEmitter {
             valign: None,
             halign: None,
             state: None,
+            transition: None,
+        });
+    }
+
+    /// Set a static image with a smooth host-driven transition (Ballista v0.1.18+).
+    pub fn set_media_with_transition(
+        &self,
+        slot: &str,
+        media_path: &str,
+        size: Option<f64>,
+        transition: BridgeTransition,
+    ) {
+        self.emit(&BridgeEvent::SetMedia {
+            slot: slot.to_string(),
+            media_path: media_path.to_string(),
+            size,
+            valign: None,
+            halign: None,
+            state: None,
+            transition: Some(transition),
         });
     }
 
@@ -404,6 +473,7 @@ impl HostEmitter {
             valign: None,
             halign: None,
             state: Some(state),
+            transition: None,
         });
     }
 
@@ -417,6 +487,28 @@ impl HostEmitter {
             height: Some(height),
             x: None,
             y: None,
+            transition: None,
+        });
+    }
+
+    /// Push a zero-disk RGBA8888 frame with a host-driven transition (Ballista v0.1.18+).
+    pub fn set_frame_rgba_with_transition(
+        &self,
+        slot: &str,
+        width: u32,
+        height: u32,
+        rgba: &[u8],
+        transition: BridgeTransition,
+    ) {
+        self.emit(&BridgeEvent::SetFrame {
+            slot: slot.to_string(),
+            data: encode_base64(rgba),
+            format: Some("rgba".to_string()),
+            width: Some(width),
+            height: Some(height),
+            x: None,
+            y: None,
+            transition: Some(transition),
         });
     }
 
@@ -438,6 +530,7 @@ impl HostEmitter {
             height: Some(height),
             x: Some(x),
             y: Some(y),
+            transition: None,
         });
     }
 
@@ -451,6 +544,26 @@ impl HostEmitter {
             height: None,
             x: None,
             y: None,
+            transition: None,
+        });
+    }
+
+    /// Push an encoded PNG buffer with a host-driven transition (Ballista v0.1.18+).
+    pub fn set_frame_png_with_transition(
+        &self,
+        slot: &str,
+        png_bytes: &[u8],
+        transition: BridgeTransition,
+    ) {
+        self.emit(&BridgeEvent::SetFrame {
+            slot: slot.to_string(),
+            data: encode_base64(png_bytes),
+            format: Some("png".to_string()),
+            width: None,
+            height: None,
+            x: None,
+            y: None,
+            transition: Some(transition),
         });
     }
 
