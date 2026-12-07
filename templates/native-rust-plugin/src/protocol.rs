@@ -67,6 +67,10 @@ pub struct BridgeConfigRow {
     /// Visual nesting depth (`0` = top-level, `1+` = indented inside an `ExpanderRow`).
     #[serde(default)]
     pub depth: u32,
+    /// Place this control inline to the right of the previous row (capped at 1 inline companion per row).
+    /// Requires Ballista v0.1.17+. Leave `title` empty (`""`) for a clean trailing button/control without a label prefix.
+    #[serde(default)]
+    pub inline: bool,
 }
 
 impl BridgeConfigRow {
@@ -94,6 +98,7 @@ impl BridgeConfigRow {
             suggested: false,
             expanded: false,
             depth: 0,
+            inline: false,
         }
     }
 }

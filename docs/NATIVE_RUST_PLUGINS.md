@@ -325,6 +325,20 @@ You never link GTK4 in your plugin. Instead, emit a `Vec<BridgeConfigRow>` where
 ### Tips for Smooth Inspector UX
 
 - **Proactively emit `action_config_rows` at the end of `create_action`** so the Inspector populates immediately when an action is dropped onto a slot.
+- **Label-free standalone rows (`title: ""`):** Leave `title` empty (`""`) on a standalone row (such as a `ButtonRow`) to align the control neatly under the right-hand input column without rendering a stray `":"`.
+- **Inline companion controls (`inline: true`, Ballista v0.1.17+):** Set `inline: true` on a row (commonly a `ButtonRow` with `title: ""`) to place it directly to the right of the preceding row — for example, pairing a dropdown with an **Enable** / **Disable** / **Refresh** button:
+  ```rust
+  let mut r0 = BridgeConfigRow::new(0, "ComboRow", "Available Devices");
+  r0.options = devices.clone();
+  r0.selected = selected_idx;
+
+  let mut r1 = BridgeConfigRow::new(1, "ButtonRow", "");
+  r1.button_label = "Enable".into();
+  r1.suggested = true;
+  r1.inline = true; // renders right beside "Available Devices" (capped at 1 inline item per row)
+  ```
+  - Ballista enforces a **1 inline companion per row** cap so plugins never create horizontal scrollbars; each inline control still keeps its own `index`, `sensitive`, `suggested`, and callback (`trigger_action_config_button` / `set_action_config_row`).
+  - In global **Plugin Settings (`⚙`)** and Multi-Action step dialogs, an inline `ButtonRow` attaches cleanly as a suffix button onto the preceding Libadwaita row.
 - **Collapsible sections (`ExpanderRow`):** Place child rows directly below the `ExpanderRow` with `depth: 1` (or higher) and `visible: is_expanded`. When `set_action_config_row` arrives for the expander's `index` with `active: Some(next_expanded)`, store the flag and re-emit `action_config_rows`.
 - **Keep `index` stable across visibility toggles:** Always assign fixed logical indices (or match by row index) even when rows have `visible: false`, so Ballista can diff widgets in-place without losing text cursor focus while typing!
 
