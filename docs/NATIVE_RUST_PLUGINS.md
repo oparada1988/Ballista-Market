@@ -8,7 +8,7 @@ Build fast, zero-dependency, crash-isolated plugins for **[Ballista](https://git
 > - **[OBS Studio (`OBS-Ballista`)](https://github.com/oparada1988/OBS-Ballista)** — 20–30 FPS `SetFrame` audio VU meters, 2-state keys with custom icon protection, scene/source controls, and rotary dial mixers.
 > - **[Discord for Ballista (`DiscordSC`)](https://github.com/oparada1988/DiscordSC/tree/DiscordSC-Ballista)** — 2-state toggle keys (`SetMedia` + `SetState`), one-shot animations, call mixer dials, and live accent syncing (`theme_changed`).
 > - **[Music Assistant (`MASS`)](https://github.com/oparada1988/MASS)** — async WebSockets, cached album artwork, `200×100` dial cards, and touchscreen tap zones.
-> - **[Ballista Weather](https://github.com/oparada1988/Ballista-Weather)** — anti-aliased vector weather cards, 24-hour forecast scrubbing dials, and AQI/UV gauges.
+> - **[Ballista Weather](https://github.com/oparada1988/Ballista-Weather)** — anti-aliased vector weather cards, 3D stack (`shuffle_*`) key transitions, horizontal `carousel_*` forecast dials, `device_sleep`-aware auto-scroll tours, and AQI/UV gauges.
 >
 > Porting an existing Python StreamController plugin? See **[Migrating from StreamController](./MIGRATING_FROM_STREAMCONTROLLER.md)**.
 > Ready to ship to the Store? See **[Publishing a Plugin to Ballista Market](./PUBLISHING.md)**.
@@ -293,42 +293,142 @@ Write one JSON object per line to `stdout` with `"event"`:
 | `"show_error"` / `"hide_error"` | `slot`, `duration?` *(seconds)* | Reports/clears an action error state in Ballista logs. |
 | `"notification"` | `icon`, `title`, `body` | Logs/emits a plugin status notification. |
 
-### Animations, Host-Driven Transitions & Hardware Limits (v0.1.18+)
+### Animations, Host-Driven Transitions & Hardware Limits (v0.1.18+ / v0.1.19+)
 
-Ballista gives plugin developers **three tiers of animation** depending on how much control you need — set `"min_ballista_version": "0.1.18"` in `manifest.json` if you rely on host transitions, animated WebP/APNG, `device_sleep`, or grid/key resolution metadata:
+Ballista gives plugin developers **three tiers of animation** depending on how much control you need. Set `"min_ballista_version": "0.1.18"` in `manifest.json` for the base transition set, animated WebP/APNG, `device_sleep`, and grid/key resolution metadata — or `"0.1.19"` if your plugin relies on the 12 horizontal/vertical **Carousel**, **Deep Z-Rise Peel**, and **3D Deck Shuffle** transitions (older Ballista hosts safely ignore unknown transition kinds and fall back to an instant swap).
 
 #### 1. Zero-Effort Host-Driven Transitions (`transition` on `set_frame` & `set_media`)
-For carousels, flip cards, toggle pops, scene switches, or metric refreshes, emit **one single destination frame** with `"transition"` and let Ballista composite the in-between frames at **60 FPS on Studio Canvas** and **~30 FPS on Stream Deck hardware** with zero extra IPC traffic:
+For multi-page keys, dial carousels, flip cards, toggle pops, scene switches, or metric refreshes, emit **one single destination frame** with `"transition"` and let Ballista composite the in-between frames at **60 FPS on Studio Canvas** and **~30 FPS on Stream Deck hardware** with zero extra IPC traffic and `0%` plugin CPU.
+
+##### Visual Gallery (Generic `Card 1` / `Card 2` / `Card 3` on Keys & Dials)
+
+**Horizontal Transitions (`slide_*`, `carousel_*`, `deck_*`, `shuffle_*`):**
+
+![Ballista Horizontal Host Transitions](./assets/transitions-horizontal.gif)
+
+**Vertical Transitions (`slide_*`, `carousel_*`, `deck_*`, `shuffle_*`):**
+
+![Ballista Vertical Host Transitions](./assets/transitions-vertical.gif)
+
+**Utility & Effects (`crossfade`, `pop`, `flip_x`, `flip_y`, `wipe_up`, `wipe_right`):**
+
+![Ballista Utility Host Transitions](./assets/transitions-utility.gif)
+
+##### Supported Transition Kinds (22 Total)
+
+| Family | `"kind"` Values | Default Duration | Min Host | Best Used For |
+| :--- | :--- | :---: | :---: | :--- |
+| **Basic Slide** | `"slide_left"`, `"slide_right"`, `"slide_up"`, `"slide_down"` | `220 ms` | `0.1.18` | Minimal edge-to-edge slide when you want a simple, lightweight transition |
+| **Carousel** | `"carousel_left"`, `"carousel_right"`, `"carousel_up"`, `"carousel_down"` | `220 ms` | `0.1.19` | Multi-page Stream Deck + dials & keys with rounded cards, dark gutter, and subtle `96%` scale dip |
+| **Deep Z-Rise Peel** | `"deck_left"`, `"deck_right"`, `"deck_up"`, `"deck_down"` | `300 ms` | `0.1.19` | Tactile two-beat peel: top card slides off with a soft shadow while the deep `70%` rear card surges forward |
+| **3D Deck Shuffle** | `"shuffle_left"`, `"shuffle_right"`, `"shuffle_up"`, `"shuffle_down"` | `320 ms` | `0.1.19` | Physical back-to-front card swap: cards separate, flip Z-order mid-flight, and sweep the rear card in front |
+| **Utility & Effects** | `"crossfade"` (`"fade"`), `"pop"` (`"zoom"`), `"flip_x"`, `"flip_y"`, `"wipe_up"`, `"wipe_right"` | `220 ms` | `0.1.18` | Metric updates, toggle feedback, 3D card flips, and feathered curtain reveals |
+
+Pass `None` for `duration_ms` to automatically use Ballista's tuned default duration per family (`220` / `300` / `320 ms`), or pass `Some(ms)` (clamped by the host to `60..=1500` ms).
+
+##### How to Use — Generic Multi-Page Key (`Card 1 → Card 2 → Card 3`)
 
 ```rust
 use crate::protocol::BridgeTransition;
 
-// Smooth horizontal carousel slide into a new RGBA frame (220 ms default, clamped 60..=1500 ms)
-emitter.set_frame_rgba_with_transition(
-    slot,
-    120,
-    120,
-    &next_rgba,
-    BridgeTransition::new("slide_left", Some(220)),
-);
+// 1. Key press advances forward: Card 1 -> Card 2 -> Card 3 -> Card 1
+fn on_key_down(slot: &str, page: &mut usize, emitter: &HostEmitter) {
+    *page = (*page + 1) % 3;
+    let rgba = render_generic_key_card(*page); // 120×120 RGBA8888 ("Card 1", "Card 2", "Card 3")
 
-// Or animate directly between two static PNG/WebP icons on set_media:
+    // Pass `None` to use the built-in 320 ms default for 3D Deck Shuffle
+    // (or swap `"shuffle_left"` for `"deck_left"`, `"carousel_left"`, or `"slide_left"`).
+    emitter.set_frame_rgba_with_transition(
+        slot,
+        120,
+        120,
+        &rgba,
+        BridgeTransition::new("shuffle_left", None),
+    );
+}
+
+// 2. Returning home (e.g. after an auto-return idle timer) reverses smoothly right:
+fn return_key_home(slot: &str, page: &mut usize, emitter: &HostEmitter) {
+    *page = 0;
+    let rgba = render_generic_key_card(0);
+    emitter.set_frame_rgba_with_transition(
+        slot,
+        120,
+        120,
+        &rgba,
+        BridgeTransition::new("shuffle_right", None),
+    );
+}
+```
+
+##### How to Use — Generic Stream Deck + Dial (`Card 1 ↔ Card 2 ↔ Card 3`)
+
+```rust
+use crate::protocol::BridgeTransition;
+
+// Rotating CW (`delta > 0`) slides forward; CCW (`delta < 0`) slides backward.
+// For vertical rolling dials, swap `"carousel_left"` / `"carousel_right"` for
+// `"carousel_up"` / `"carousel_down"` (or `"deck_up"` / `"deck_down"` / `"shuffle_up"` / `"shuffle_down"`).
+fn on_dial_turn(slot: &str, page: &mut usize, delta: i32, emitter: &HostEmitter) {
+    let prev = *page;
+    let next = (prev as i32 + delta).clamp(0, 2) as usize;
+    if next == prev {
+        return; // Already at first/last card — avoid redundant transition
+    }
+    *page = next;
+    let rgba = render_generic_dial_card(next); // 200×100 RGBA8888
+
+    let kind = if next > prev { "carousel_left" } else { "carousel_right" };
+    emitter.set_frame_rgba_with_transition(
+        slot,
+        200,
+        100,
+        &rgba,
+        BridgeTransition::new(kind, None),
+    );
+}
+
+// Pressing the dial while on Card 2 or Card 3 glides back to Card 1:
+fn on_dial_press(slot: &str, page: &mut usize, emitter: &HostEmitter) {
+    if *page > 0 {
+        *page = 0;
+        let rgba = render_generic_dial_card(0);
+        emitter.set_frame_rgba_with_transition(
+            slot,
+            200,
+            100,
+            &rgba,
+            BridgeTransition::new("carousel_right", None),
+        );
+    }
+}
+```
+
+##### Using `set_media_with_transition` (Ping-Pong Cache File Pattern)
+
+If your plugin renders PNG files into `$BALLISTA_CACHE_DIR` and emits `set_media_with_transition` instead of `set_frame_*` (for example, to preserve resting thumbnails on disk like **[Ballista Weather](https://github.com/oparada1988/Ballista-Weather)**), **alternate two filenames per slot** (`_a.png` ↔ `_b.png`):
+
+```rust
+// Flipping between two filenames keeps the outgoing PNG intact on disk so Ballista's host
+// compositor can decode the true previous image even on the very first transition after load.
+slot_state.file_toggle = !slot_state.file_toggle;
+let suffix = if slot_state.file_toggle { "b" } else { "a" };
+let path = cache_dir.join(format!("card_{sanitized_slot}_{suffix}.png"));
+write_png_atomic(&path, &png_bytes)?;
+
 emitter.set_media_with_transition(
     slot,
-    &next_icon_path,
+    &path.to_string_lossy(),
     Some(1.0),
-    BridgeTransition::new("pop", Some(200)),
+    BridgeTransition::new("carousel_left", None),
 );
 ```
 
-Supported `"kind"` values:
-- `"crossfade"` — smooth cubic ease-out alpha blend
-- `"slide_left"` / `"slide_right"` / `"slide_up"` / `"slide_down"` — crisp directional carousel push
-- `"pop"` — spring overshoot zoom-in (`ease_out_back`)
-- `"flip_x"` / `"flip_y"` — 3D horizontal or vertical card flip with perspective shading
-- `"wipe_up"` / `"wipe_right"` — soft-feathered curtain wipe
-
-If a user turns a dial or presses a button rapidly while a transition is still mid-flight, Ballista automatically captures the exact in-flight pixel state and blends seamlessly into the new destination without snapping.
+> **Tip (`set_frame` vs. `set_media`):** Prefer `set_frame_rgba_with_transition` / `set_frame_png_with_transition` for zero disk I/O (Ballista automatically caches the slot's previous frame in RAM from frame 1). Use ping-pong `set_media_with_transition` when you also want resting PNG thumbnails persisted in the user's profile.
+>
+> **Real-World Reference:** See **[Ballista Weather](https://github.com/oparada1988/Ballista-Weather)** (`src/main.rs`) for a complete production example combining `shuffle_left` / `shuffle_right` on multi-page LCD keys, `carousel_left` / `carousel_right` on 2-day and 1-day Stream Deck + forecast dials, ping-pong cache PNGs, idle auto-return, and `device_sleep`-aware periodic auto-scroll tours.
+>
+> **Mid-Flight Interruption Blending:** If a user turns a dial or presses a button rapidly while a transition is still mid-flight, Ballista automatically captures the exact in-flight pixel state and blends seamlessly into the new destination without snapping.
 
 #### 2. Full-Alpha Animated GIF, WebP & APNG (`set_media`)
 Pass any multi-frame **`.gif`**, animated **`.webp`**, **`.apng`**, or animated **`.png`** (up to 240 frames) to `set_media` — Ballista decodes and loops it smoothly across hardware keys, Touch Strip wallpapers, Studio Canvas, and Inspector previews with full alpha transparency composited cleanly over hardware black.

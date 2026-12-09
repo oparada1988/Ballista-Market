@@ -227,14 +227,19 @@ pub struct BridgeCommand {
 }
 
 /// Optional host-driven transition applied when a new `set_frame` or `set_media` visual arrives
-/// (Ballista v0.1.18+). The host interpolates at 60 FPS on Studio Canvas and ~30 FPS on hardware
-/// with zero extra IPC frames.
+/// (Ballista v0.1.18+ for basic/utility kinds; v0.1.19+ for `carousel_*`, `deck_*`, `shuffle_*`).
+/// The host interpolates at 60 FPS on Studio Canvas and ~30 FPS on hardware with zero extra IPC.
 #[derive(Debug, Deserialize, Serialize, Clone, PartialEq, Eq)]
 pub struct BridgeTransition {
-    /// One of `"crossfade"`, `"slide_left"`, `"slide_right"`, `"slide_up"`, `"slide_down"`,
-    /// `"pop"`, `"flip_x"`, `"flip_y"`, `"wipe_up"`, `"wipe_right"`.
+    /// Supported transition kinds:
+    /// - Basic (v0.1.18+): `"crossfade"`, `"slide_left"`, `"slide_right"`, `"slide_up"`,
+    ///   `"slide_down"`, `"pop"`, `"flip_x"`, `"flip_y"`, `"wipe_up"`, `"wipe_right"`
+    /// - Carousel (v0.1.19+): `"carousel_left"`, `"carousel_right"`, `"carousel_up"`, `"carousel_down"`
+    /// - Deep Z-Rise Peel (v0.1.19+): `"deck_left"`, `"deck_right"`, `"deck_up"`, `"deck_down"`
+    /// - 3D Deck Shuffle (v0.1.19+): `"shuffle_left"`, `"shuffle_right"`, `"shuffle_up"`, `"shuffle_down"`
     pub kind: String,
-    /// Duration in milliseconds (clamped by Ballista to `60..=1500` ms; defaults to `220` ms).
+    /// Duration in milliseconds (clamped by Ballista to `60..=1500` ms; pass `None` to use the
+    /// host's tuned defaults: `300` ms for `deck_*`, `320` ms for `shuffle_*`, `220` ms for others).
     #[serde(skip_serializing_if = "Option::is_none")]
     pub duration_ms: Option<u32>,
 }
