@@ -1,6 +1,6 @@
 {
   "version": "2.0.0",
-  "updated_at": "2026-12-09T01:45:47Z",
+  "updated_at": "2026-12-10T00:14:34Z",
   "categories": [
     "Utility",
     "System",
@@ -12,10 +12,10 @@
   "spotlight": [
     "com_oparada_BallistaWaveController",
     "com_oparada_TouchBarInfo",
-    "com_oparada_BallistaDiscord",
     "com_oparada_BallistaWeather",
     "com_oparada_GoveeStreamController",
-    "com_oparada_BallistaOBS"
+    "com_oparada_BallistaOBS",
+    "com_oparada_MusicAssistant"
   ],
   "plugins": [
     {
