@@ -2,10 +2,10 @@
   "id": "com_oparada_TouchBarInfo",
   "name": "TouchPulse",
   "author": "oparada1988",
-  "license": "MIT",
-  "version": "1.0.0",
-  "runtime": "streamcontroller",
-  "min_ballista_version": "0.1.16",
+  "license": "GPL-3.0-or-later",
+  "version": "2.0.0",
+  "runtime": "ballista",
+  "min_ballista_version": "0.1.18",
   "category": "System",
   "tags": [
     "Touch Strip",
@@ -14,17 +14,21 @@
     "Weather",
     "Clock",
     "Visualizer",
-    "Stream Deck +"
+    "Stream Deck +",
+    "Native Rust"
   ],
-  "short_description": "Modular panoramic Touch Strip dashboard with live system monitors, media visualizer, weather, and clocks.",
-  "description": "Highly customizable, full-canvas modular information display for the Stream Deck + Touch Strip.\n\nMix, match, and stack System Monitors (CPU, RAM, Disk, Network graphs), Media Player with live audio visualizers (Stepped Bars / Wave Curves), Live Weather, World Clock (Digital & Analog), Stacked Date & Time, and custom wallpapers across three independent sections with full rotary dial and touch-tap control.\n\nRequires Ballista v0.1.16 or newer for panoramic Touch Strip action support.",
-  "github_url": "https://github.com/oparada1988/TouchPulse",
-  "download_url": "https://github.com/oparada1988/TouchPulse/archive/refs/heads/main.zip",
-  "icon": "https://raw.githubusercontent.com/oparada1988/TouchPulse/main/assets/icon.png",
-  "thumbnail": "https://raw.githubusercontent.com/oparada1988/TouchPulse/main/assets/thumbnail.png",
+  "short_description": "Native Rust modular panoramic Touch Strip dashboard with transparent wallpaper compositing, live system monitors, media visualizer, weather, and clocks.",
+  "description": "High-performance native Rust modular information dashboard for the Stream Deck + (800x100) and Stream Deck + XL (1200x100) Touch Strip.\n\nRenders every widget onto a fully transparent RGBA overlay so Ballista's static and animated Touch Strip wallpapers shine cleanly underneath. Mix, match, and stack System Monitors (CPU, RAM, Disk, Network graphs), MPRIS2 Media Player with live audio visualizers (Stepped Bars / Wave Curves), Open-Meteo Weather, World Clock (Digital & Analog), Stacked Date & Time, and standalone Date / Time widgets across three proportional sections with full rotary dial and touch-tap control.\n\nRequires Ballista v0.1.18 or newer.",
+  "github_url": "https://github.com/oparada1988/TouchPulse-Ballista",
+  "download_url": "https://github.com/oparada1988/TouchPulse-Ballista/releases/download/v2.0.0/TouchPulse-Ballista-v2.0.0.zip",
+  "icon": "https://raw.githubusercontent.com/oparada1988/TouchPulse-Ballista/main/assets/icon.png",
+  "thumbnail": "https://raw.githubusercontent.com/oparada1988/TouchPulse-Ballista/main/assets/thumbnail.png",
   "screenshots": [
-    "https://raw.githubusercontent.com/oparada1988/TouchPulse/main/assets/thumbnail.png",
-    "https://raw.githubusercontent.com/oparada1988/TouchPulse/main/assets/touchbar-sections.png"
+    "https://raw.githubusercontent.com/oparada1988/TouchPulse-Ballista/main/assets/thumbnail.png",
+    "https://raw.githubusercontent.com/oparada1988/TouchPulse-Ballista/main/assets/touchbar-sections.png",
+    "https://raw.githubusercontent.com/oparada1988/TouchPulse-Ballista/main/store/screenshots/preview_sd_plus_800x100_wallpaper.png",
+    "https://raw.githubusercontent.com/oparada1988/TouchPulse-Ballista/main/store/screenshots/preview_sd_plus_xl_1200x100_wallpaper.png",
+    "https://raw.githubusercontent.com/oparada1988/TouchPulse-Ballista/main/store/screenshots/preview_alt_widgets_800x100.png"
   ],
   "surfaces": [
     "touch_strip"
@@ -36,7 +40,7 @@
   "actions": [
     {
       "name": "TouchPulse",
-      "description": "Full-width modular Touch Strip dashboard with 3 customizable sections, live system graphs, media player & spectrum visualizer, weather, and clocks",
+      "description": "Full-width transparent Touch Strip dashboard with 3 proportional sections, 10 modular widgets, live media visualizer, and full rotary dial control",
       "surfaces": [
         "touch_strip"
       ]
