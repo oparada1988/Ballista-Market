@@ -1,0 +1,43 @@
+{
+  "id": "com_mattdubs9699_SportsScores",
+  "name": "Sports Scores",
+  "author": "Mattdubs9699",
+  "license": "MIT",
+  "version": "0.3.8",
+  "runtime": "streamcontroller",
+  "min_ballista_version": "0.2.0",
+  "category": "Utility",
+  "tags": [
+    "Sports",
+    "Utility"
+  ],
+  "short_description": "Live multi-sport team scores on your deck.",
+  "description": "Follow one team per key across MLB, NFL, UFL, NCAA Football, NBA, WNBA, NCAA Basketball, NCAA Baseball, NHL, MLS, UEFA Champions League, Premier League, and LALIGA.\n\nEach key shows the matchup, the live score or the next game in your local time, and the game state, over a team logo watermark. College sports can be filtered by conference. A short press toggles same-day doubleheader games, and a long press opens the live game page or team site. Leagues are polled once and shared across keys, with a faster refresh while games are live.",
+  "github_url": "https://github.com/Mattdubs9699/SportsScores",
+  "download_url": "https://github.com/Mattdubs9699/SportsScores/archive/refs/tags/v0.3.8.zip",
+  "icon": "https://raw.githubusercontent.com/Mattdubs9699/SportsScores/main/assets/mlb_scores.png",
+  "thumbnail": "https://raw.githubusercontent.com/Mattdubs9699/SportsScores/main/store/Thumbnail.png",
+  "screenshots": [],
+  "surfaces": [
+    "keys"
+  ],
+  "compatible_devices": [
+    "StreamDeckPlus",
+    "StreamDeckPlusXL",
+    "StreamDeckXL",
+    "StreamDeckMK2",
+    "StreamDeckMini",
+    "StreamDeckNeo"
+  ],
+  "actions": [
+    {
+      "name": "Live Sports Score",
+      "description": "Shows one team's current or next game; short press toggles same-day G1/G2, long press opens the game page or team site",
+      "surfaces": [
+        "keys"
+      ]
+    }
+  ],
+  "rating": null,
+  "rating_count": 0
+}
