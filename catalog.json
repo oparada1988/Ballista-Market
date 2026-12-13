@@ -1,6 +1,6 @@
 {
   "version": "2.0.0",
-  "updated_at": "2026-12-13T02:24:52Z",
+  "updated_at": "2026-12-13T21:53:53Z",
   "categories": [
     "Utility",
     "System",
@@ -12,10 +12,10 @@
   "spotlight": [
     "com_mattdubs9699_SportsScores",
     "com_oparada_BallistaWaveController",
-    "com_oparada_TouchBarInfo",
     "com_oparada_BallistaWeather",
     "com_oparada_GoveeStreamController",
-    "com_oparada_BallistaOBS"
+    "com_oparada_BallistaOBS",
+    "com_oparada_MusicAssistant"
   ],
   "plugins": [
     {
@@ -23,7 +23,7 @@
       "name": "Ballista Weather",
       "author": "oparada1988",
       "license": "GPL-3.0-or-later",
-      "version": "1.1.1",
+      "version": "1.2.0",
       "runtime": "ballista",
       "min_ballista_version": "0.1.0",
       "category": "Utility",
@@ -33,16 +33,17 @@
         "Dashboard",
         "Native Rust"
       ],
-      "short_description": "Zero-API-key native Rust weather suite with live conditions, 7-day forecast, AQI, UV & daylight arc, and wind/rain radar.",
-      "description": "A flagship native Rust weather suite built specifically for Ballista with crisp anti-aliased vector graphics on LCD keys and Stream Deck + touchscreens.\n\nIncludes Current Weather with 24-hour dial scrubbing, 7-day Multi-Day Forecast, Air Quality (US/EU AQI and 7 individual pollutants), UV Index & Solar Daylight Arc, and Wind Compass & Rain Radar. Powered by Open-Meteo with zero API keys required and automatic location detection.",
+      "short_description": "Zero-API-key native Rust weather suite with live conditions, 7-day forecast, AQI, UV & daylight arc, wind/rain radar, and auto-stitched 1×2 key pairs.",
+      "description": "A flagship native Rust weather suite built specifically for Ballista with crisp anti-aliased vector graphics on LCD keys, horizontal 1×2 auto-stitched key pairs, and Stream Deck + touchscreens.\n\nIncludes Current Weather with 24-hour scrubbing, 7-day Multi-Day Forecast, Air Quality (US/EU AQI and 7 individual pollutants), UV Index & Solar Daylight Arc, and Wind Compass & Rain Radar. Place any two identical Weather actions side by side on a key grid to automatically stitch into a dial-style 1×2 widget (Left scrolls back, Right scrolls forward, Hold resets or toggles view). Powered by Open-Meteo with zero API keys required and automatic location detection.",
       "github_url": "https://github.com/oparada1988/Ballista-Weather",
-      "download_url": "https://github.com/oparada1988/Ballista-Weather/releases/download/v1.1.1/Ballista-Weather-v1.1.1.zip",
+      "download_url": "https://github.com/oparada1988/Ballista-Weather/releases/download/v1.2.0/Ballista-Weather-v1.2.0.zip",
       "icon": "https://raw.githubusercontent.com/oparada1988/Ballista-Weather/main/assets/icon.png",
       "thumbnail": "https://raw.githubusercontent.com/oparada1988/Ballista-Weather/main/assets/thumbnail.png",
       "screenshots": [
         "https://raw.githubusercontent.com/oparada1988/Ballista-Weather/main/store/screenshots/01-overview.png",
         "https://raw.githubusercontent.com/oparada1988/Ballista-Weather/main/store/screenshots/02-dials-touchscreen.png",
-        "https://raw.githubusercontent.com/oparada1988/Ballista-Weather/main/store/screenshots/03-themes-details.png"
+        "https://raw.githubusercontent.com/oparada1988/Ballista-Weather/main/store/screenshots/03-themes-details.png",
+        "https://raw.githubusercontent.com/oparada1988/Ballista-Weather/main/store/screenshots/04-1x2-key-pairs.png"
       ],
       "surfaces": [
         "keys",
