@@ -1,6 +1,6 @@
 {
   "version": "2.0.0",
-  "updated_at": "2026-12-13T21:53:53Z",
+  "updated_at": "2026-12-13T23:02:06Z",
   "categories": [
     "Utility",
     "System",
@@ -638,7 +638,7 @@
       "name": "TouchPulse",
       "author": "oparada1988",
       "license": "GPL-3.0-or-later",
-      "version": "2.0.1",
+      "version": "2.0.2",
       "runtime": "ballista",
       "min_ballista_version": "0.1.18",
       "category": "System",
@@ -655,8 +655,8 @@
       "short_description": "Native Rust modular panoramic Touch Strip dashboard with transparent wallpaper compositing, live system monitors, media visualizer, weather, and clocks.",
       "description": "High-performance native Rust modular information dashboard for the Stream Deck + (800x100) and Stream Deck + XL (1200x100) Touch Strip.\n\nRenders every widget onto a fully transparent RGBA overlay so Ballista's static and animated Touch Strip wallpapers shine cleanly underneath. Mix, match, and stack System Monitors (CPU, RAM, Disk, Network graphs), MPRIS2 Media Player with live audio visualizers (Stepped Bars / Wave Curves), Open-Meteo Weather, World Clock (Digital & Analog), Stacked Date & Time, and standalone Date / Time widgets across three proportional sections with full rotary dial and touch-tap control.\n\nRequires Ballista v0.1.18 or newer.",
       "github_url": "https://github.com/oparada1988/TouchPulse-Ballista",
-      "download_url": "https://github.com/oparada1988/TouchPulse-Ballista/releases/download/v2.0.1/TouchPulse-Ballista-v2.0.1.zip",
-      "icon": "https://raw.githubusercontent.com/oparada1988/TouchPulse-Ballista/main/assets/icon.png",
+      "download_url": "https://github.com/oparada1988/TouchPulse-Ballista/releases/download/v2.0.2/TouchPulse-Ballista-v2.0.2.zip",
+      "icon": "https://raw.githubusercontent.com/oparada1988/TouchPulse-Ballista/v2.0.2/assets/icon.png",
       "thumbnail": "https://raw.githubusercontent.com/oparada1988/TouchPulse-Ballista/main/assets/thumbnail.png",
       "screenshots": [
         "https://raw.githubusercontent.com/oparada1988/TouchPulse-Ballista/main/assets/thumbnail.png",
