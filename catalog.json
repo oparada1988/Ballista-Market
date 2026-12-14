@@ -1,6 +1,6 @@
 {
   "version": "2.0.0",
-  "updated_at": "2026-12-13T23:02:06Z",
+  "updated_at": "2026-12-14T00:16:06Z",
   "categories": [
     "Utility",
     "System",
@@ -12,10 +12,10 @@
   "spotlight": [
     "com_mattdubs9699_SportsScores",
     "com_oparada_BallistaWaveController",
-    "com_oparada_BallistaWeather",
+    "com_oparada_MusicAssistant",
     "com_oparada_GoveeStreamController",
-    "com_oparada_BallistaOBS",
-    "com_oparada_MusicAssistant"
+    "com_oparada_BallistaWeather",
+    "com_oparada_BallistaOBS"
   ],
   "plugins": [
     {
