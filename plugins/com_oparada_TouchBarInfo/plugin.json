@@ -24,11 +24,9 @@
   "icon": "https://raw.githubusercontent.com/oparada1988/TouchPulse-Ballista/v2.0.2/assets/icon.png",
   "thumbnail": "https://raw.githubusercontent.com/oparada1988/TouchPulse-Ballista/main/assets/thumbnail.png",
   "screenshots": [
-    "https://raw.githubusercontent.com/oparada1988/TouchPulse-Ballista/main/assets/thumbnail.png",
-    "https://raw.githubusercontent.com/oparada1988/TouchPulse-Ballista/main/assets/touchbar-sections.png",
-    "https://raw.githubusercontent.com/oparada1988/TouchPulse-Ballista/main/store/screenshots/preview_sd_plus_800x100_wallpaper.png",
-    "https://raw.githubusercontent.com/oparada1988/TouchPulse-Ballista/main/store/screenshots/preview_sd_plus_xl_1200x100_wallpaper.png",
-    "https://raw.githubusercontent.com/oparada1988/TouchPulse-Ballista/main/store/screenshots/preview_alt_widgets_800x100.png"
+    "https://raw.githubusercontent.com/oparada1988/TouchPulse-Ballista/main/store/screenshots/01-overview.png",
+    "https://raw.githubusercontent.com/oparada1988/TouchPulse-Ballista/main/store/screenshots/02-widgets-and-visualizers.png",
+    "https://raw.githubusercontent.com/oparada1988/TouchPulse-Ballista/main/store/screenshots/03-sections-and-controls.png"
   ],
   "surfaces": [
     "touch_strip"
