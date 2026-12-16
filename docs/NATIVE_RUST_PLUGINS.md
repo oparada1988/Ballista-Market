@@ -142,6 +142,8 @@ BridgeActionMeta {
             default_icon: resolve_asset(&plugin_dir, "bulb_on.png").unwrap_or_default(),
         },
     ],
+    show_labels: true,
+    editable_labels: None,
 }
 ```
 
@@ -186,6 +188,21 @@ If your action also renders dynamic visuals or one-shot animations via `set_fram
 ### Supporting "Reset Icon" (`refresh_slot`)
 
 When a user clears their custom icon via **Appearance → Reset Icon**, Ballista clears `custom_icon_override` and sends `{"cmd":"refresh_slot","slot":"<slot>"}`. Handle `refresh_slot` by re-emitting `set_media_for_state` for both states, `set_state`, and any live frame so the key immediately restores its default artwork.
+
+### Controlling Label Visibility & Inspector Controls (`show_labels` & `editable_labels`, Ballista v0.2.10+)
+
+Each action in `manifest.json` and `BridgeActionMeta` (`plugin_initialized`) can optionally control whether Ballista shows default titles and exposes the **Appearance → Label & Font** rows in the Inspector. Both fields are optional and 100% backwards-compatible (older Ballista versions safely ignore unknown fields):
+
+| Fields in `BridgeActionMeta` / `manifest.json` | Behavior | Best Used For |
+| :--- | :--- | :--- |
+| *(omit both — default)* | **Standard:** Default title & `set_label` shown; Inspector Label & Font controls visible and editable. | Standard buttons (e.g., Home Assistant Light where users can rename `light.living_room...` → `"Living Room"`), Discord, Music Assistant |
+| `"show_labels": false` | **Self-Rendered:** No default title on drop and Inspector Label & Font rows **hidden** (matches built-in Clock / System Metrics / Volume Control; `editable_labels` inherits `false`). Explicit plugin `set_label` calls still render if emitted. | Self-rendered cards drawing their own text inside PNG/`set_frame` (Weather, VU meters, gauges, thermostats) |
+| `"show_labels": false, "editable_labels": true` | **Clean Default, User-Editable:** Starts with **no label** on drop (`show_title = false`), while keeping Inspector Label & Font rows **visible** so users can optionally add or edit a custom label. | Clean icon-only keys where users may still want to type a custom label in Appearance |
+| `"show_labels": true, "editable_labels": false` | **Read-Only Plugin Label:** Plugin renders labels via `set_label`, while Inspector Label & Font rows stay hidden so users don't accidentally override live plugin readouts. | Plugin-owned dynamic status badges |
+
+> **Tip:** Declare `"show_labels"` (and optional `"editable_labels"`) in **both** `manifest.json` and `BridgeActionMeta` in `plugin_initialized` so the policy is active immediately on startup and stays authoritative once initialized.
+>
+> *(Python StreamController plugins can also set `show_labels = False` and optional `editable_labels = True/False` on their `ActionHolder` or `ActionBase` subclass.)*
 
 ---
 
@@ -277,7 +294,7 @@ Write one JSON object per line to `stdout` with `"event"`:
 
 | `event` | Fields | Description |
 | :--- | :--- | :--- |
-| `"plugin_initialized"` | `plugin_id`, `plugin_name`, `has_settings`, `selector_icon_path`, `selector_icon_name`, `actions: Vec<BridgeActionMeta>` | Registers the plugin and all actions (including `states` and surface caps). |
+| `"plugin_initialized"` | `plugin_id`, `plugin_name`, `has_settings`, `selector_icon_path`, `selector_icon_name`, `actions: Vec<BridgeActionMeta>` | Registers the plugin and all actions (including `states`, surface caps, and optional `show_labels` / `editable_labels` in v0.2.10+). |
 | `"plugin_init_error"` | `plugin_id`, `error`, `traceback?` | Reports a fatal startup error to Ballista. |
 | `"set_media"` | `slot`, `media_path`, `size?`, `valign?`, `halign?`, `state?`, `transition?` | Sets a static PNG/SVG/JPEG/WebP or animated **GIF / WebP / APNG** (up to 240 frames) for the active state or a specific `state: 0 \| 1`. Optional `transition` *(v0.1.18+)* smoothly animates static image swaps on the host. Skips states with `custom_icon_override`. |
 | `"set_frame"` | `slot`, `data` *(base64)*, `format?` (`"rgba"` \| `"png"` \| `"jpeg"`), `width?`, `height?`, `x?`, `y?`, `transition?` | Streams a zero-disk live frame directly to Canvas + Stream Deck hardware. `"rgba"` requires `width` & `height` (`len == width * height * 4`). Optional `(x, y)` pushes a partial dirty-rect onto a Touch Strip. Optional `transition` *(v0.1.18+)* triggers a host-driven 60 FPS Canvas / ~30 FPS hardware transition from the slot's previous frame. Automatically skipped when `custom_icon_override` is active on keys/dials. |

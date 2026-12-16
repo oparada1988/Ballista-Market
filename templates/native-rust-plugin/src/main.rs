@@ -289,6 +289,8 @@ fn main() {
                             supports_touchscreen: true,
                             supports_touch_strip: false,
                             states: Vec::new(),
+                            show_labels: true,
+                            editable_labels: None,
                         },
                         BridgeActionMeta {
                             action_id: format!("{PLUGIN_ID}::QuickAction"),
@@ -311,6 +313,8 @@ fn main() {
                                         .unwrap_or_default(),
                                 },
                             ],
+                            show_labels: true,
+                            editable_labels: None,
                         },
                         BridgeActionMeta {
                             action_id: format!("{PLUGIN_ID}::TouchStripBannerAction"),
@@ -322,6 +326,8 @@ fn main() {
                             supports_touchscreen: false,
                             supports_touch_strip: true,
                             states: Vec::new(),
+                            show_labels: false,
+                            editable_labels: None,
                         },
                     ],
                 });

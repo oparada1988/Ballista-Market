@@ -136,6 +136,16 @@ pub struct BridgeActionMeta {
     /// Optional multi-state declarations (leave empty for single-state actions).
     #[serde(default)]
     pub states: Vec<BridgeActionStateMeta>,
+    /// Whether Ballista shows labels by default for this action (default `true`; Ballista v0.2.10+).
+    /// Set `false` for self-rendered cards/gauges to suppress default titles on drop and
+    /// (when `editable_labels` is `None`) hide Inspector Label & Font controls.
+    #[serde(default = "default_true")]
+    pub show_labels: bool,
+    /// Optional override for whether Inspector Appearance Label & Font controls are visible (Ballista v0.2.10+).
+    /// Leave `None` to inherit `show_labels`, or combine `show_labels: false` with
+    /// `editable_labels: Some(true)` for a clean icon-only default that users can still label.
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub editable_labels: Option<bool>,
 }
 
 /// Inbound JSONL commands sent by Ballista over `stdin`.

@@ -153,6 +153,15 @@ To expose the two state-selector dots under a key's preview icon in Ballista's I
 
 See [Section 3 of the Native Rust Plugin Developer Guide](./NATIVE_RUST_PLUGINS.md#3-multi-state-keys--per-state-custom-icon-support) for full Rust examples.
 
+### Controlling Label Visibility & Inspector Controls (`show_labels` / `editable_labels`, Ballista v0.2.10+)
+Self-rendered actions (such as custom gauges, VU meters, or weather/sensor cards) can declare optional `show_labels` and `editable_labels` booleans on each action in `manifest.json` and `BridgeActionMeta` (`plugin_initialized`) — or on a Python `ActionHolder` / `ActionBase`:
+- Omit both *(default)*: normal labels and editable Inspector Label/Font controls.
+- `"show_labels": false`: hides default titles on drop **and** hides Inspector Label/Font rows (`editable_labels` inherits `false`).
+- `"show_labels": false, "editable_labels": true`: starts clean with no label on drop while keeping Inspector Label/Font controls visible so users can still add/edit custom labels.
+- `"show_labels": true, "editable_labels": false`: plugin-driven read-only labels via `set_label` with Inspector Label/Font rows hidden.
+
+See [Controlling Label Visibility & Inspector Controls](./NATIVE_RUST_PLUGINS.md#controlling-label-visibility--inspector-controls-show_labels--editable_labels-ballista-v0210) for details.
+
 ### Exclusive Panoramic Touch Strip Actions (`supports_touch_strip: true`)
 For full-width Touch Strip plugins (like migrating **TouchPulse** to Rust):
 1. Declare `"surfaces": ["touch_strip"]` in `manifest.json` and `supports_touch_strip: true` (`supports_key: false, supports_dial: false`) in `plugin_initialized`.
