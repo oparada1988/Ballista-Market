@@ -204,6 +204,25 @@ Each action in `manifest.json` and `BridgeActionMeta` (`plugin_initialized`) can
 >
 > *(Python StreamController plugins can also set `show_labels = False` and optional `editable_labels = True/False` on their `ActionHolder` or `ActionBase` subclass.)*
 
+### Simultaneous Multi-Position & Per-State Labels (`top`, `center`, `bottom`, Ballista v0.2.11+)
+
+Every key and dial supports **three independent simultaneous label positions** (`"top"`, `"center"`, and `"bottom"`), each with its own text, visibility (`👁`), font, size, color, and user-override lock. Optional `state` and `all_states` targeting on `set_label` requires **Ballista v0.2.11+** (older hosts safely ignore unknown fields).
+
+For example, a 2-state **Home Assistant Light** action can display the light's name on **Top** across both states while showing per-state `"OFF"` / `"ON"` status on **Bottom**:
+
+```rust
+// Shared light name on Top across State 0 (Off) and State 1 (On):
+emitter.set_label_all_states(slot, "top", "Living Room", None, Some(11), None);
+
+// Pre-populate per-state Bottom status labels (zero flicker on inactive states):
+emitter.set_label_for_state(slot, 0, "bottom", "OFF", Some("#94a3b8"), Some(12), None);
+emitter.set_label_for_state(slot, 1, "bottom", "ON", Some("#4ade80"), Some(12), None);
+```
+
+- **Per-slot override protection:** If the user edits **Top** in Ballista's Inspector (e.g., renaming `light.living_room_overhead` → `"Living Room"`), only **Top** is locked as a user override — your plugin can keep updating **Bottom** (`"OFF"` ↔ `"ON"`) live.
+- **Explicit hide protection:** If the user clicks the Inspector eye (`👁`) toggle to hide **Bottom**, future `set_label` calls still update its stored text while respecting the user's hidden choice.
+- **Auto-reveal on icon-backed actions:** On normal (`show_labels: true`) actions that ship a default icon asset, emitting a non-empty `set_label` automatically reveals that position unless the user explicitly hid it.
+
 ---
 
 ## 4. Multi-Device Slots, Multi-Action Virtual Slots & Atomic File Caching
@@ -299,7 +318,7 @@ Write one JSON object per line to `stdout` with `"event"`:
 | `"set_media"` | `slot`, `media_path`, `size?`, `valign?`, `halign?`, `state?`, `transition?` | Sets a static PNG/SVG/JPEG/WebP or animated **GIF / WebP / APNG** (up to 240 frames) for the active state or a specific `state: 0 \| 1`. Optional `transition` *(v0.1.18+)* smoothly animates static image swaps on the host. Skips states with `custom_icon_override`. |
 | `"set_frame"` | `slot`, `data` *(base64)*, `format?` (`"rgba"` \| `"png"` \| `"jpeg"`), `width?`, `height?`, `x?`, `y?`, `transition?` | Streams a zero-disk live frame directly to Canvas + Stream Deck hardware. `"rgba"` requires `width` & `height` (`len == width * height * 4`). Optional `(x, y)` pushes a partial dirty-rect onto a Touch Strip. Optional `transition` *(v0.1.18+)* triggers a host-driven 60 FPS Canvas / ~30 FPS hardware transition from the slot's previous frame. Automatically skipped when `custom_icon_override` is active on keys/dials. |
 | `"set_state"` | `slot`, `state` (`0` \| `1`) | Switches a multi-state key's active state, updating the Inspector dots, Canvas, and hardware. |
-| `"set_label"` | `slot`, `text`, `position?` (`"top"` \| `"center"` \| `"bottom"`), `color?` (`"#RRGGBB"` or `[r,g,b]`), `font_size?`, `font_family?` | Updates a key/dial text label slot (respects user label overrides). Pass `text: ""` to clear. |
+| `"set_label"` | `slot`, `text`, `position?` (`"top"` \| `"center"` \| `"bottom"`), `color?` (`"#RRGGBB"` or `[r,g,b]`), `font_size?`, `font_family?`, `state?` (`0` \| `1`, *v0.2.11+*), `all_states?` (`bool`, *v0.2.11+*) | Updates one of the 3 simultaneous label positions on the active state, a specific `state`, or across `all_states` (respects per-slot user text & visibility overrides). Pass `text: ""` to clear. |
 | `"set_background_color"` | `slot`, `color` (`"#RRGGBB"` or `[r,g,b]`) | Sets the key/dial background fill color (skipped if `custom_icon_override` is active). |
 | `"set_settings"` | `slot`, `settings` *(JSON map)* | Persists per-slot settings inside the user's Ballista profile. |
 | `"action_config_rows"` | `slot`, `rows: Vec<BridgeConfigRow>` | Renders native GTK4 controls inside the Inspector's **Action Settings** tab. |

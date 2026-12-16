@@ -8,6 +8,10 @@ fn default_true() -> bool {
     true
 }
 
+fn is_false(v: &bool) -> bool {
+    !*v
+}
+
 /// Declarative configuration row rendered natively in Ballista's Property Inspector
 /// and Plugin Settings dialog.
 ///
@@ -336,6 +340,13 @@ pub enum BridgeEvent {
         font_size: Option<u32>,
         #[serde(skip_serializing_if = "Option::is_none")]
         font_family: Option<String>,
+        /// Optional state index (`0` | `1`) for multi-state keys (Ballista v0.2.11+); `None` targets the active state.
+        #[serde(skip_serializing_if = "Option::is_none")]
+        state: Option<usize>,
+        /// When `true`, applies this label update across every state of a multi-state key (Ballista v0.2.11+)
+        /// while skipping any individual state where the user set a custom override on that slot.
+        #[serde(default, skip_serializing_if = "is_false")]
+        all_states: bool,
     },
     #[serde(rename = "set_state")]
     SetState { slot: String, state: usize },
@@ -583,13 +594,77 @@ impl HostEmitter {
     }
 
     pub fn set_label(&self, slot: &str, position: &str, text: &str, font_size: Option<u32>) {
+        self.set_label_styled(slot, position, text, None, font_size, None);
+    }
+
+    /// Updates a single label slot (`"top"`, `"center"`, or `"bottom"`) on the active state
+    /// with optional `#RRGGBB` color, font size, and font family. Multiple positions can be
+    /// populated simultaneously on the same key or dial.
+    pub fn set_label_styled(
+        &self,
+        slot: &str,
+        position: &str,
+        text: &str,
+        color: Option<&str>,
+        font_size: Option<u32>,
+        font_family: Option<&str>,
+    ) {
         self.emit(&BridgeEvent::SetLabel {
             slot: slot.to_string(),
             text: text.to_string(),
             position: Some(position.to_string()),
-            color: None,
+            color: color.map(str::to_string),
             font_size,
-            font_family: None,
+            font_family: font_family.map(str::to_string),
+            state: None,
+            all_states: false,
+        });
+    }
+
+    /// Updates a label slot (`"top"`, `"center"`, or `"bottom"`) on a specific state (`0` | `1`)
+    /// of a multi-state key without flickering when targeting an inactive state.
+    pub fn set_label_for_state(
+        &self,
+        slot: &str,
+        state: usize,
+        position: &str,
+        text: &str,
+        color: Option<&str>,
+        font_size: Option<u32>,
+        font_family: Option<&str>,
+    ) {
+        self.emit(&BridgeEvent::SetLabel {
+            slot: slot.to_string(),
+            text: text.to_string(),
+            position: Some(position.to_string()),
+            color: color.map(str::to_string),
+            font_size,
+            font_family: font_family.map(str::to_string),
+            state: Some(state),
+            all_states: false,
+        });
+    }
+
+    /// Updates a shared label slot (`"top"`, `"center"`, or `"bottom"`) across all states of a
+    /// multi-state key in one call (respects per-state user overrides).
+    pub fn set_label_all_states(
+        &self,
+        slot: &str,
+        position: &str,
+        text: &str,
+        color: Option<&str>,
+        font_size: Option<u32>,
+        font_family: Option<&str>,
+    ) {
+        self.emit(&BridgeEvent::SetLabel {
+            slot: slot.to_string(),
+            text: text.to_string(),
+            position: Some(position.to_string()),
+            color: color.map(str::to_string),
+            font_size,
+            font_family: font_family.map(str::to_string),
+            state: None,
+            all_states: true,
         });
     }
 

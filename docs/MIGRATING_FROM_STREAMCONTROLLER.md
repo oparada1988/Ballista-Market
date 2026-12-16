@@ -162,6 +162,9 @@ Self-rendered actions (such as custom gauges, VU meters, or weather/sensor cards
 
 See [Controlling Label Visibility & Inspector Controls](./NATIVE_RUST_PLUGINS.md#controlling-label-visibility--inspector-controls-show_labels--editable_labels-ballista-v0210) for details.
 
+### Simultaneous Multi-Position & Per-State Labels (`top`, `center`, `bottom`, Ballista v0.2.11+)
+Keys and dials support **Top**, **Center**, and **Bottom** labels simultaneously, each with independent font, color, visibility, and user-override protection (for example, showing an entity name on `top` while dynamically updating `"ON"` / `"OFF"` on `bottom`). On multi-state keys (Ballista v0.2.11+), `set_label` accepts optional `state: 0 | 1` (target a specific state without flickering) or `all_states: true` (apply a shared label across all states) — and Python `set_top_label` / `set_center_label` / `set_bottom_label` also accept `state=` and `all_states=`. See [Simultaneous Multi-Position & Per-State Labels](./NATIVE_RUST_PLUGINS.md#simultaneous-multi-position--per-state-labels-top-center-bottom-ballista-v0211).
+
 ### Exclusive Panoramic Touch Strip Actions (`supports_touch_strip: true`)
 For full-width Touch Strip plugins (like migrating **TouchPulse** to Rust):
 1. Declare `"surfaces": ["touch_strip"]` in `manifest.json` and `supports_touch_strip: true` (`supports_key: false, supports_dial: false`) in `plugin_initialized`.
