@@ -1,6 +1,6 @@
 {
   "version": "2.0.0",
-  "updated_at": "2026-12-19T21:37:01Z",
+  "updated_at": "2026-12-20T17:48:08Z",
   "categories": [
     "Utility",
     "System",
@@ -306,7 +306,7 @@
       "name": "Music Assistant",
       "author": "oparada1988",
       "license": "GPL-3.0-or-later",
-      "version": "1.0.1",
+      "version": "1.1.0",
       "runtime": "ballista",
       "min_ballista_version": "0.1.0",
       "category": "Audio",
@@ -319,7 +319,7 @@
       "short_description": "Connect to your Music Assistant server and control playlists, playback, and volume at the press of a button.",
       "description": "Connect directly to your Music Assistant (v2+) server natively in Rust to manage your playlists, favorite music, and players with real-time WebSocket updates.\n\nLaunch playlists with live cover artwork, control playback and volume from LCD keys or Stream Deck + dials, and access all your connected music providers effortlessly.",
       "github_url": "https://github.com/oparada1988/MASS",
-      "download_url": "https://github.com/oparada1988/MASS/releases/download/v1.0.1/MASS-v1.0.1.zip",
+      "download_url": "https://github.com/oparada1988/MASS/releases/download/v1.1.0/MASS-v1.1.0.zip",
       "icon": "https://raw.githubusercontent.com/oparada1988/MASS/main/assets/icon.png",
       "thumbnail": "https://raw.githubusercontent.com/oparada1988/MASS/main/assets/thumbnail.png",
       "screenshots": [
@@ -352,9 +352,17 @@
         },
         {
           "name": "Play Playlist",
-          "description": "Launch any Music Assistant playlist with live cover art on the key",
+          "description": "Launch playlists from keys with cover art, or browse all playlists with artwork & song counts on Stream Deck + dials",
           "surfaces": [
-            "keys"
+            "keys",
+            "dials"
+          ]
+        },
+        {
+          "name": "Select Player",
+          "description": "Rotate a Stream Deck + dial to browse Music Assistant players and press to set the active target player",
+          "surfaces": [
+            "dials"
           ]
         },
         {
