@@ -1,6 +1,6 @@
 {
   "version": "2.0.0",
-  "updated_at": "2026-12-21T21:06:20Z",
+  "updated_at": "2026-12-21T21:16:27Z",
   "categories": [
     "Utility",
     "System",
@@ -23,7 +23,7 @@
       "name": "Ballista Core",
       "author": "oparada1988",
       "license": "GPL-3.0-or-later",
-      "version": "1.0.0",
+      "version": "1.0.1",
       "runtime": "ballista",
       "min_ballista_version": "0.4.2",
       "category": "System",
@@ -37,7 +37,7 @@
       "short_description": "Official built-in Ballista Core actions suite — delivers live Market updates to all 14 core actions including Key Lights, System Metrics, Volume Control, Media, and Soundboard.",
       "description": "The official all-in-one Ballista Core Actions pack.\n\nAll 14 built-in core actions ship inside Ballista out of the box and work offline with zero setup. Updating Ballista Core through the Ballista Store hot-reloads the entire built-in core suite live across every connected Stream Deck — delivering new core actions, fixes, and enhancements without requiring a full Ballista application update.",
       "github_url": "https://github.com/oparada1988/Ballista-Core",
-      "download_url": "https://github.com/oparada1988/Ballista-Core/releases/download/v1.0.0/Ballista-Core-v1.0.0.zip",
+      "download_url": "https://github.com/oparada1988/Ballista-Core/releases/download/v1.0.1/Ballista-Core-v1.0.1.zip",
       "icon": "https://raw.githubusercontent.com/oparada1988/Ballista-Core/main/assets/icon.png",
       "thumbnail": "https://raw.githubusercontent.com/oparada1988/Ballista-Core/main/assets/thumbnail.png",
       "screenshots": [],
