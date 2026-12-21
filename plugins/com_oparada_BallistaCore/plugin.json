@@ -1,0 +1,112 @@
+{
+  "id": "com_oparada_BallistaCore",
+  "name": "Ballista Core",
+  "author": "oparada1988",
+  "license": "GPL-3.0-or-later",
+  "version": "1.0.0",
+  "runtime": "ballista",
+  "min_ballista_version": "0.4.2",
+  "category": "System",
+  "tags": [
+    "Core",
+    "Official",
+    "System",
+    "Utility",
+    "Native Rust"
+  ],
+  "short_description": "Official built-in Ballista Core actions suite — delivers live Market updates to all 14 core actions including Key Lights, System Metrics, Volume Control, Media, and Soundboard.",
+  "description": "The official all-in-one Ballista Core Actions pack.\n\nAll 14 built-in core actions ship inside Ballista out of the box and work offline with zero setup. Updating Ballista Core through the Ballista Store hot-reloads the entire built-in core suite live across every connected Stream Deck — delivering new core actions, fixes, and enhancements without requiring a full Ballista application update.",
+  "github_url": "https://github.com/oparada1988/Ballista-Core",
+  "download_url": "https://github.com/oparada1988/Ballista-Core/releases/download/v1.0.0/Ballista-Core-v1.0.0.zip",
+  "icon": "https://raw.githubusercontent.com/oparada1988/Ballista-Core/main/assets/icon.png",
+  "thumbnail": "https://raw.githubusercontent.com/oparada1988/Ballista-Core/main/assets/thumbnail.png",
+  "screenshots": [],
+  "surfaces": [
+    "keys",
+    "dials",
+    "touchscreen"
+  ],
+  "compatible_devices": [
+    "StreamDeckOriginal",
+    "StreamDeckMK2",
+    "StreamDeckMini",
+    "StreamDeckXL",
+    "StreamDeckNeo",
+    "StreamDeckPlus",
+    "StreamDeckPlusXL",
+    "StreamDeckPedal",
+    "StreamDeckStudio"
+  ],
+  "actions": [
+    {
+      "name": "Calendar",
+      "description": "Today's date and color-coded agenda from Desktop Online Accounts or ICS feeds with paged keys and vertical-scrolling dials",
+      "surfaces": ["keys", "dials"]
+    },
+    {
+      "name": "Clock",
+      "description": "Crisp native Digital or Analog clock with 12/24h, date, and timezone support",
+      "surfaces": ["keys", "dials"]
+    },
+    {
+      "name": "Deck Control",
+      "description": "Switch pages, change profiles, adjust hardware brightness, or sleep/wake your deck",
+      "surfaces": ["keys", "dials"]
+    },
+    {
+      "name": "Folder",
+      "description": "Group actions into nested folders with an automatic Back key",
+      "surfaces": ["keys"]
+    },
+    {
+      "name": "Hotkey & Text",
+      "description": "Send keyboard shortcuts or type text on keys, or bind 3 rotary jog shortcuts (CCW / Press / CW) on dials",
+      "surfaces": ["keys", "dials"]
+    },
+    {
+      "name": "Key Lights",
+      "description": "Control one or multiple Elgato Key Lights by IP: toggle power, set/adjust brightness, color temperature, and presets on keys or dials",
+      "surfaces": ["keys", "dials"]
+    },
+    {
+      "name": "Launcher",
+      "description": "Launch an installed desktop application, website URL, or file/folder",
+      "surfaces": ["keys"]
+    },
+    {
+      "name": "Media",
+      "description": "Native MPRIS2 media control (Play/Pause, Next, Previous, Stop, and Track Info with album art)",
+      "surfaces": ["keys", "dials"]
+    },
+    {
+      "name": "Multi-Action",
+      "description": "Run an ordered sequence of actions and delays with one press (supports 2-state toggle)",
+      "surfaces": ["keys"]
+    },
+    {
+      "name": "Run Command",
+      "description": "Execute a shell or terminal command with optional live stdout feedback",
+      "surfaces": ["keys"]
+    },
+    {
+      "name": "Soundboard",
+      "description": "Play audio clips (WAV, FLAC, MP3, M4A) with Fade In/Out, per-clip Volume, and PipeWire output routing",
+      "surfaces": ["keys", "dials"]
+    },
+    {
+      "name": "System Metrics",
+      "description": "Live CPU, RAM, temperature, disk, GPU, or uptime readouts as Percentage, Usage, Live Graph, or Radial Gauge",
+      "surfaces": ["keys", "dials"]
+    },
+    {
+      "name": "Timer & Pomodoro",
+      "description": "Dial-exclusive countdown timer & Pomodoro widget: rotate to set duration, press to start/pause, tap to reset",
+      "surfaces": ["dials"]
+    },
+    {
+      "name": "Volume Control",
+      "description": "Native PipeWire output, input, and application volume with DX Radial & Slider dials, live VU meter, dual-device switching, and 1x2 vertical key sliders",
+      "surfaces": ["keys", "dials"]
+    }
+  ]
+}
