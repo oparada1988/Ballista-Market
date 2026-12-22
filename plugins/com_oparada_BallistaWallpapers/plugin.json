@@ -3,7 +3,7 @@
   "name": "Ballista Touch Strip Wallpapers",
   "author": "oparada1988",
   "license": "GPL-3.0-or-later",
-  "version": "1.0.0",
+  "version": "1.0.1",
   "runtime": "wallpaper_pack",
   "min_ballista_version": "0.4.3",
   "category": "Icons & Wallpapers",
@@ -22,7 +22,7 @@
   "short_description": "Touch Strip-only wallpaper pack for Stream Deck + & + XL featuring 4 crisp native 800x100 static PNGs and 3 zero-jitter lossless animated WebP backgrounds.",
   "description": "An official Touch Strip-exclusive wallpaper pack built natively at 800×100 (8:1 panoramic) for the Elgato Stream Deck + and Stream Deck + XL Touch Strip.\n\nNote: This pack is designed specifically for the Touch Strip only (not full-deck key-grid wallpapers).\n\nStatic Touch Strip Wallpapers (800×100 PNG):\n• Solar System — Glowing Sun with all 9 planets, tilted 3D Saturn rings, Jupiter cloud bands & Earth's Moon\n• Obsidian Perspective Grid — Pure #000000 black floor with crisp 3D wireframe perspective grid\n• Midnight Violet Grid — Deep indigo-to-violet gradient with glowing purple 3D wireframe grid\n• Midnight Seigaiha Waves — Traditional Japanese wave lattice in midnight purple & cobalt blue\n\nAnimated Touch Strip Wallpapers (800×100 32-Bit Lossless WebP):\n• Solar System Orbit — Smooth 20-second seamless real-time sub-pixel planetary orbit\n• Obsidian Perspective Grid — Silky 15 FPS seamless infinite 3D forward floor glide\n• Midnight Violet Grid — Silky 15 FPS seamless infinite 3D forward floor glide (zero GIF dithering)\n\nInstall here, then select your Touch Strip in Ballista and click Browse Wallpaper… to apply any static or animated strip.",
   "github_url": "https://github.com/oparada1988/Ballista-Wallpapers",
-  "download_url": "https://github.com/oparada1988/Ballista-Wallpapers/releases/download/v1.0.0/Ballista-Wallpapers-v1.0.0.zip",
+  "download_url": "https://github.com/oparada1988/Ballista-Wallpapers/releases/download/v1.0.1/Ballista-Wallpapers-v1.0.1.zip",
   "icon": "https://raw.githubusercontent.com/oparada1988/Ballista-Wallpapers/main/assets/icon.png",
   "thumbnail": "https://raw.githubusercontent.com/oparada1988/Ballista-Wallpapers/main/assets/thumbnail.png",
   "screenshots": [
