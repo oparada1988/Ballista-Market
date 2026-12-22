@@ -21,10 +21,22 @@ VALID_CATEGORIES = {
     "Streaming",
     "Productivity",
     "Developer",
+    "Icons & Wallpapers",
 }
 VALID_RUNTIMES = {
     "ballista",
     "streamcontroller",
+    "icon_pack",
+    "wallpaper_pack",
+}
+VALID_ICON_SCOPES = {
+    "global",
+    "plugin",
+}
+VALID_WALLPAPER_TARGETS = {
+    "full_deck",
+    "keys_only",
+    "touch_strip",
 }
 VALID_SURFACES = {
     "keys",
@@ -111,6 +123,32 @@ def validate_plugin_dict(
     runtime = p.get("runtime")
     if runtime and runtime not in VALID_RUNTIMES:
         errors.append(f"[{pid}] Invalid runtime '{runtime}'. Allowed: {sorted(VALID_RUNTIMES)}")
+
+    if runtime == "icon_pack":
+        scope = p.get("icon_scope")
+        if scope not in VALID_ICON_SCOPES:
+            errors.append(
+                f"[{pid}] icon_pack requires 'icon_scope' in {sorted(VALID_ICON_SCOPES)} (got: {scope!r})"
+            )
+        elif scope == "plugin":
+            tp = p.get("target_plugin")
+            if not isinstance(tp, str) or not tp.strip():
+                errors.append(
+                    f"[{pid}] plugin-scoped icon_pack requires non-empty 'target_plugin' (e.g. 'com_oparada_BallistaOBS')"
+                )
+            tpn = p.get("target_plugin_name")
+            if tpn is not None and (not isinstance(tpn, str) or not tpn.strip()):
+                errors.append(f"[{pid}] 'target_plugin_name' must be a non-empty string when provided")
+
+    if runtime == "wallpaper_pack":
+        for wt in p.get("wallpaper_targets", []):
+            if wt not in VALID_WALLPAPER_TARGETS:
+                errors.append(
+                    f"[{pid}] Invalid wallpaper_target '{wt}'. Allowed: {sorted(VALID_WALLPAPER_TARGETS)}"
+                )
+
+    if "animated" in p and p["animated"] is not None and not isinstance(p["animated"], bool):
+        errors.append(f"[{pid}] 'animated' must be a boolean")
 
     cat = p.get("category")
     if cat and cat not in VALID_CATEGORIES:

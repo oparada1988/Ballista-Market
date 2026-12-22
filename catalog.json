@@ -1,21 +1,22 @@
 {
   "version": "2.0.0",
-  "updated_at": "2026-12-22T01:01:59Z",
+  "updated_at": "2026-12-22T16:00:11Z",
   "categories": [
     "Utility",
     "System",
     "Audio",
     "Streaming",
     "Productivity",
-    "Developer"
+    "Developer",
+    "Icons & Wallpapers"
   ],
   "spotlight": [
+    "com_oparada_ObsCyberpunkIcons",
+    "com_oparada_ObsTwitchIcons",
     "com_oparada_BallistaCore",
     "com_oparada_BallistaWeather",
     "com_oparada_BallistaDiscord",
-    "com_oparada_BallistaOBS",
-    "com_oparada_MusicAssistant",
-    "com_oparada_BallistaWaveController"
+    "com_oparada_BallistaOBS"
   ],
   "plugins": [
     {
@@ -585,6 +586,49 @@
       "added_at": "2026-11-26T20:45:38Z"
     },
     {
+      "id": "com_oparada_ObsCyberpunkIcons",
+      "name": "OBS Cyberpunk Netrunner",
+      "author": "oparada1988",
+      "license": "GPL-3.0-or-later",
+      "version": "1.0.0",
+      "runtime": "icon_pack",
+      "min_ballista_version": "0.4.3",
+      "category": "Icons & Wallpapers",
+      "icon_scope": "plugin",
+      "target_plugin": "com_oparada_BallistaOBS",
+      "target_plugin_name": "OBS Studio",
+      "animated": true,
+      "tags": [
+        "OBS",
+        "Cyberpunk",
+        "Icons",
+        "Animated",
+        "Glitch",
+        "Streaming"
+      ],
+      "short_description": "Night City HUD OBS Studio icon theme with chamfered cyber-yellow & cyan bevels and staggered lossless animated WebP VHS burst-glitch active states.",
+      "description": "An official OBS Studio-exclusive icon theme inspired by Cyberpunk Night City HUDs, featuring chamfered tactical corners, cyber-yellow, electric cyan, and crimson bevels, subtle micro-grid tech plates, and staggered 32-bit lossless animated WebP VHS burst-glitch effects across all active states.\n\nEngineered for zero-compromise Stream Deck + performance: standby keys remain calm and razor-sharp while active keys hold clean between brief periodic RGB chromatic slice glitches — keeping USB HID bandwidth under 8% so 30 FPS OBS audio VU dials remain silky smooth.\n\nCovers all 33 OBS Studio key states with an unobstructed bottom label band. Apply across all OBS keys in one click from Ballista's Icon Picker or OBS Studio Plugin Settings, or assign individual tiles per key.",
+      "github_url": "https://github.com/oparada1988/OBS-Cyberpunk-Icons",
+      "download_url": "https://github.com/oparada1988/OBS-Cyberpunk-Icons/releases/download/v1.0.0/OBS-Cyberpunk-Icons-v1.0.0.zip",
+      "icon": "https://raw.githubusercontent.com/oparada1988/OBS-Cyberpunk-Icons/main/assets/icon.png",
+      "thumbnail": "https://raw.githubusercontent.com/oparada1988/OBS-Cyberpunk-Icons/main/assets/thumbnail.png",
+      "screenshots": [
+        "https://raw.githubusercontent.com/oparada1988/OBS-Cyberpunk-Icons/main/store/screenshots/01-showcase.png"
+      ],
+      "surfaces": [
+        "keys"
+      ],
+      "compatible_devices": [
+        "StreamDeckPlus",
+        "StreamDeckPlusXL",
+        "StreamDeckXL",
+        "StreamDeckMK2",
+        "StreamDeckMini",
+        "StreamDeckNeo"
+      ],
+      "added_at": "2026-12-22T16:00:11Z"
+    },
+    {
       "id": "com_oparada_BallistaOBS",
       "name": "OBS Studio",
       "author": "oparada1988",
@@ -745,6 +789,48 @@
       "rating": null,
       "rating_count": 0,
       "added_at": "2026-11-29T21:27:30Z"
+    },
+    {
+      "id": "com_oparada_ObsTwitchIcons",
+      "name": "OBS Twitch Broadcast",
+      "author": "oparada1988",
+      "license": "GPL-3.0-or-later",
+      "version": "1.0.0",
+      "runtime": "icon_pack",
+      "min_ballista_version": "0.4.3",
+      "category": "Icons & Wallpapers",
+      "icon_scope": "plugin",
+      "target_plugin": "com_oparada_BallistaOBS",
+      "target_plugin_name": "OBS Studio",
+      "animated": true,
+      "tags": [
+        "OBS",
+        "Twitch",
+        "Icons",
+        "Animated",
+        "Streaming"
+      ],
+      "short_description": "Official Twitch-inspired OBS Studio icon theme with 33 glass tiles and 32-bit lossless animated Stream LIVE & Record REC WebP icons.",
+      "description": "An official OBS Studio-exclusive icon theme designed for Ballista featuring deep obsidian-purple glass tiles, electric Twitch violet and neon red accents, and razor-sharp 32-bit lossless animated WebP icons for Stream LIVE and Record REC.\n\nCovers every OBS Studio LCD key state (Stream, Record, Pause, Mic, Desktop Audio, Scene Program/Preview/Idle, Source Visibility, Replay Buffer, Chapter Marker, Virtual Camera, Studio Mode, Media Control, Source Filters, Screenshot, Collection/Profile, and Live Stats) with a clean bottom typography zone so live OBS timers and scene names stay crisp and legible.\n\nApply to all OBS Studio keys in one click from Ballista's Icon Picker or OBS Studio Plugin Settings, or pick any individual tile per key.",
+      "github_url": "https://github.com/oparada1988/OBS-Twitch-Icons",
+      "download_url": "https://github.com/oparada1988/OBS-Twitch-Icons/releases/download/v1.0.0/OBS-Twitch-Icons-v1.0.0.zip",
+      "icon": "https://raw.githubusercontent.com/oparada1988/OBS-Twitch-Icons/main/assets/icon.png",
+      "thumbnail": "https://raw.githubusercontent.com/oparada1988/OBS-Twitch-Icons/main/assets/thumbnail.png",
+      "screenshots": [
+        "https://raw.githubusercontent.com/oparada1988/OBS-Twitch-Icons/main/store/screenshots/01-showcase.png"
+      ],
+      "surfaces": [
+        "keys"
+      ],
+      "compatible_devices": [
+        "StreamDeckPlus",
+        "StreamDeckPlusXL",
+        "StreamDeckXL",
+        "StreamDeckMK2",
+        "StreamDeckMini",
+        "StreamDeckNeo"
+      ],
+      "added_at": "2026-12-22T16:00:11Z"
     },
     {
       "id": "com_mattdubs9699_SportsScores",

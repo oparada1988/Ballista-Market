@@ -1,0 +1,29 @@
+{
+  "id": "com_yourname_MyWallpaperPack",
+  "name": "My Wallpaper Pack",
+  "version": "1.0.0",
+  "author": "yourname",
+  "type": "wallpaper_pack",
+  "description": "Static and animated Stream Deck wallpapers for Ballista.",
+  "preview": "assets/icon.png",
+  "wallpapers": [
+    {
+      "id": "cyber_grid",
+      "name": "Cyber Grid",
+      "file": "wallpapers/cyber_grid.png",
+      "thumbnail": "thumbnails/cyber_grid.png",
+      "target": "full_deck",
+      "animated": false,
+      "recommended_devices": ["StreamDeckPlus", "StreamDeckMK2", "StreamDeckXL"]
+    },
+    {
+      "id": "neon_strip",
+      "name": "Neon Pulse Strip",
+      "file": "wallpapers/neon_strip.webp",
+      "thumbnail": "thumbnails/neon_strip.png",
+      "target": "touch_strip",
+      "animated": true,
+      "recommended_devices": ["StreamDeckPlus", "StreamDeckPlusXL"]
+    }
+  ]
+}

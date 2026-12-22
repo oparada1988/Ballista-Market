@@ -1,0 +1,29 @@
+{
+  "id": "com_yourname_MyIconPack",
+  "name": "My Icon Pack",
+  "version": "1.0.0",
+  "author": "yourname",
+  "type": "icon_pack",
+  "scope": "global",
+  "target_plugin": null,
+  "target_plugin_name": null,
+  "description": "Custom icons for Ballista Stream Deck keys and dials.",
+  "preview": "assets/icon.png",
+  "icons": [
+    {
+      "id": "play",
+      "name": "Play",
+      "file": "icons/play.png",
+      "tags": ["media", "playback"],
+      "animated": false
+    },
+    {
+      "id": "live_badge",
+      "name": "Live Broadcast",
+      "file": "icons/live.webp",
+      "tags": ["streaming", "animated"],
+      "animated": true,
+      "slot": null
+    }
+  ]
+}

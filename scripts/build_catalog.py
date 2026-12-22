@@ -21,6 +21,7 @@ CATEGORIES = [
     "Streaming",
     "Productivity",
     "Developer",
+    "Icons & Wallpapers",
 ]
 
 # Spotlight rules:
@@ -174,21 +175,24 @@ def main() -> int:
     existing_ts: str | None = None
     existing_plugins: list[dict] | None = None
     existing_spotlight: list[str] | None = None
+    existing_categories: list[str] | None = None
     if CATALOG_PATH.is_file():
         try:
             old = json.loads(CATALOG_PATH.read_text(encoding="utf-8"))
             existing_ts = old.get("updated_at")
             existing_plugins = old.get("plugins")
             existing_spotlight = old.get("spotlight")
+            existing_categories = old.get("categories")
         except Exception:
             pass
 
     new_plugins = load_plugins(now_utc=now)
     new_spotlight = compute_spotlight(new_plugins, now_utc=now)
-    # Keep existing timestamp if neither plugins nor spotlight changed (idempotent daily builds)
+    # Keep existing timestamp if neither plugins, spotlight, nor categories changed
     unchanged = (
         existing_plugins == new_plugins
         and existing_spotlight == new_spotlight
+        and existing_categories == CATEGORIES
         and bool(existing_ts)
     )
     ts = existing_ts if unchanged else None
