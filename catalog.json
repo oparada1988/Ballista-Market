@@ -1,6 +1,6 @@
 {
   "version": "2.0.0",
-  "updated_at": "2026-12-22T21:23:27Z",
+  "updated_at": "2026-12-22T22:09:12Z",
   "categories": [
     "Utility",
     "System",
@@ -305,7 +305,7 @@
       "name": "Discord",
       "author": "oparada1988",
       "license": "GPL-3.0-or-later",
-      "version": "2.1.1",
+      "version": "2.2.0",
       "runtime": "ballista",
       "min_ballista_version": "0.1.0",
       "category": "Streaming",
@@ -318,9 +318,9 @@
         "Native Rust"
       ],
       "short_description": "Native Rust Discord control suite for Official Discord & third-party clients (Vesktop, Equibop, Legcord, ArmCord) with animated keys, Call Mixer dials, soundboard & notifications.",
-      "description": "A native Rust Discord control suite built specifically for Ballista — supporting Official Discord (local IPC), Vesktop / Equibop / Legcord / ArmCord (built-in DevTools bridge, zero OAuth required), and Vencord / Equicord via the bundled BallistaRPC companion plugin.\n\nIncludes all 10 Discord actions with bespoke 20 FPS one-shot animated icons (zero CPU and zero wakeups while idle), full 2-state per-key custom icon support, and enhanced Stream Deck + dials: Microphone Mute + Input Volume dial, Deafen + Output Volume dial, interactive Call Mixer with per-participant volume, solid green speaking indicators, touch-zones & hold-to-reset 100%, Voice Channel carousel dial, Push to Talk, Input Mode toggle, Soundboard clips with custom emoji/Twemoji artwork, Text Channel quick switcher, Server Status with live member count & unread badges, and Notification Hub with cycling sender avatars and hold-to-clear progress ring.",
+      "description": "A native Rust Discord control suite built specifically for Ballista — supporting Official Discord (local IPC), Vesktop / Equibop / Legcord / ArmCord (built-in DevTools bridge, zero OAuth required), and Vencord / Equicord via the bundled BallistaRPC companion plugin.\n\nIncludes all 12 Discord actions with bespoke 20 FPS one-shot animated icons (zero CPU and zero wakeups while idle), full 2-state per-key custom icon support, and enhanced Stream Deck + dials: Microphone Mute + Input Volume dial, Deafen + Output Volume dial, Discord Camera toggle, Screen Share toggle, interactive Call Mixer with per-participant volume, solid green speaking indicators, touch-zones & hold-to-reset 100%, Voice Channel carousel dial, Push to Talk, Input Mode toggle, Soundboard clips with custom emoji/Twemoji artwork, Text Channel quick switcher, Server Status with live member count & unread badges, and Notification Hub with cycling sender avatars, real-time read sync, and hold-to-clear progress ring.",
       "github_url": "https://github.com/oparada1988/DiscordSC/tree/DiscordSC-Ballista",
-      "download_url": "https://github.com/oparada1988/DiscordSC/releases/download/v2.1.1/Ballista-Discord-v2.1.1.zip",
+      "download_url": "https://github.com/oparada1988/DiscordSC/releases/download/v2.2.0/Ballista-Discord-v2.2.0.zip",
       "icon": "https://raw.githubusercontent.com/oparada1988/DiscordSC/DiscordSC-Ballista/assets/icon.png",
       "thumbnail": "https://raw.githubusercontent.com/oparada1988/DiscordSC/DiscordSC-Ballista/assets/thumbnail.png",
       "screenshots": [
@@ -375,6 +375,20 @@
           ]
         },
         {
+          "name": "Discord Camera",
+          "description": "Instant 1-click camera/video on/off toggle during a voice call with live state sync and 2-state custom icon support",
+          "surfaces": [
+            "keys"
+          ]
+        },
+        {
+          "name": "Screen Share",
+          "description": "Start or stop Discord screen sharing during a voice call (opens client/Wayland screen picker to start; 1-click stop when live)",
+          "surfaces": [
+            "keys"
+          ]
+        },
+        {
           "name": "Soundboard Sound",
           "description": "Play any server or default Discord soundboard clip with custom emoji/Twemoji artwork or animated airhorn blast",
           "surfaces": [
@@ -406,7 +420,7 @@
         },
         {
           "name": "Discord Notifications",
-          "description": "Animated ringing alert, cycling unread DM/mention sender avatars with count badge, tap to open, or hold 0.55s to clear all",
+          "description": "Animated ringing alert, cycling unread DM/mention sender avatars with count badge, real-time read sync, tap to jump straight to channel, or hold to clear all",
           "surfaces": [
             "keys"
           ]
