@@ -154,3 +154,15 @@ To ship an update to existing users:
 3. Run `python3 scripts/validate.py` and submit the PR.
 
 Once merged, Ballista detects the newer semantic version automatically, displays an update badge on the **Store** button, and installs + hot-restarts Native Rust plugins live with one click.
+
+---
+
+## Publishing Global Icon Packs, Plugin-Exclusive Icon Themes & Wallpaper Packs
+
+Asset packs require **zero code** and ship as simple `.zip` archives under `"category": "Icons & Wallpapers"`:
+
+- **Global Icon Pack** (`"runtime": "icon_pack"`, `"icon_scope": "global"`): Start from [`templates/icon-pack/`](../templates/icon-pack/README.md). Works on every key, dial, folder, launcher, and plugin inside Ballista's Icon Picker.
+- **Plugin-Exclusive Icon Theme** (`"runtime": "icon_pack"`, `"icon_scope": "plugin"`, `"target_plugin": "<plugin_id>"`): See **[OBS Twitch Broadcast](https://github.com/oparada1988/OBS-Twitch-Icons)** and **[OBS Cyberpunk Netrunner](https://github.com/oparada1988/OBS-Cyberpunk-Icons)** for full 33-slot animated `.webp` + `theme_style` examples.
+- **Wallpaper Pack** (`"runtime": "wallpaper_pack"`, `"wallpaper_targets": ["full_deck" | "keys_only" | "touch_strip"]`): Start from [`templates/wallpaper-pack/`](../templates/wallpaper-pack/README.md) or reference **[Ballista Touch Strip Wallpapers](https://github.com/oparada1988/Ballista-Wallpapers)** (`Touch Strip Only` static PNG + lossless animated `.webp`).
+
+For complete `pack.json` schemas, `512×512` / `1168×420` / `1920×1080` storefront artwork requirements, native `800×100` Touch Strip thumbnail specs, and the automated GitHub Actions `.zip` release workflow, see **[Creating Icon Packs & Wallpaper Packs (`docs/ICONS_AND_WALLPAPERS.md`)](./ICONS_AND_WALLPAPERS.md)**.

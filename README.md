@@ -2,25 +2,34 @@
 
 The official community plugin catalog for **[Ballista](https://github.com/oparada1988/Ballista)** — a fast, native Linux controller for Elgato Stream Deck hardware.
 
-Ballista Market supports two plugin runtimes, clearly badged in the Store UI:
-- **`ballista` (Ballista Native):** First-class native Rust plugins running directly as isolated out-of-process binaries with zero Python runtime overhead (full keys, rotary dials, `200×100` per-dial touchscreen cards, full-width panoramic Touch Strip dashboards, and 30 FPS zero-disk `SetFrame` animations).
+Ballista Market supports four catalog runtimes, clearly badged in the Store UI:
+- **`ballista` (Ballista Native):** First-class native Rust plugins running directly as isolated out-of-process binaries with zero Python runtime overhead (full keys, rotary dials, `200×100` per-dial touchscreen cards, full-width panoramic Touch Strip dashboards, live plugin-exclusive icon theming, and 30 FPS zero-disk `SetFrame` animations).
 - **`streamcontroller` (StreamController):** Existing StreamController plugins running seamlessly via Ballista's built-in standalone Compatibility Bridge — including panoramic Touch Strip plugins such as **TouchPulse** — with no StreamController installation required.
+- **`icon_pack` (Global & Plugin-Exclusive Icon Packs):** Zero-code icon packs installed into Ballista's unified Icon Picker — supporting both **Global Icon Packs** (usable on every key & dial across Ballista) and **Plugin-Exclusive Icon Themes** (live state-mapped themes with animated `.webp` support, themed dials/telemetry, and per-slot Theme Color overrides).
+- **`wallpaper_pack` (Static & Animated Wallpaper Packs):** Zero-code Stream Deck wallpaper packs for **Full Deck**, **Keys Only**, or **Touch Strip Only** (`Stream Deck +` / `+ XL`), supporting crisp static PNGs and 32-bit lossless animated `.webp` / `.apng` / `.gif`.
 
 ---
 
 ## Documentation & Starter Templates
 
-- **[Native Rust Plugin Developer Guide (`docs/NATIVE_RUST_PLUGINS.md`)](./docs/NATIVE_RUST_PLUGINS.md)** — complete reference for writing Native Ballista Rust plugins (JSONL IPC lifecycle, environment variables, 2-state keys & custom icon protection, exact key hold / dial / Touch Strip events, `SetFrame` animations, `BridgeConfigRow` catalog, and debugging).
-- **[Publishing Guide (`docs/PUBLISHING.md`)](./docs/PUBLISHING.md)** — end-to-end walkthrough for packaging, testing, validating, submitting, and updating plugins.
+- **[Icons & Wallpapers Creator Guide (`docs/ICONS_AND_WALLPAPERS.md`)](./docs/ICONS_AND_WALLPAPERS.md)** — zero-code guide for building and publishing **Global Icon Packs**, **Plugin-Exclusive Icon Themes** (with live state slots, `theme_style` for dials/stats, and lossless animated `.webp`), and **Static/Animated Wallpaper Packs** (Full Deck, Keys Only, and Touch Strip Only).
+- **[Native Rust Plugin Developer Guide (`docs/NATIVE_RUST_PLUGINS.md`)](./docs/NATIVE_RUST_PLUGINS.md)** — complete reference for writing Native Ballista Rust plugins (JSONL IPC lifecycle, environment variables, 2-state keys & custom icon protection, Icon Theme protocol, exact key hold / dial / Touch Strip events, `SetFrame` animations, `BridgeConfigRow` catalog, and debugging).
+- **[Publishing Guide (`docs/PUBLISHING.md`)](./docs/PUBLISHING.md)** — end-to-end walkthrough for packaging, testing, validating, submitting, and updating plugins, icon packs, and wallpaper packs.
 - **[Migrating from StreamController (`docs/MIGRATING_FROM_STREAMCONTROLLER.md`)](./docs/MIGRATING_FROM_STREAMCONTROLLER.md)** — port an existing Python StreamController plugin (including panoramic Touch Strip plugins) to a Native Ballista Rust binary.
 - **[Contributing Guidelines (`CONTRIBUTING.md`)](./CONTRIBUTING.md)** — PR rules, symbolic action icon requirements, and licensing policy.
-- **Native Rust Starter Template:** [`templates/native-rust-plugin/`](./templates/native-rust-plugin) — ready-to-build Rust template covering the `Ballista v0.1.16+` JSONL protocol (`SetFrame` animations, key holds, 2-state actions, per-dial cards, panoramic `touch_strip` actions, collapsible `ExpanderRow`/`FontRow` Inspector controls, packaging script, and GitHub Actions release workflow).
-- **Market Catalog Entry Template:** [`templates/plugin-entry.json`](./templates/plugin-entry.json) — copy into `plugins/<your_plugin_id>/plugin.json` when submitting a PR.
-- **Production Native Reference Plugins:**
+- **Starter Templates:**
+  - [`templates/native-rust-plugin/`](./templates/native-rust-plugin) — ready-to-build Native Rust plugin template (`Ballista v0.1.16+` JSONL protocol, packaging script, and release workflow).
+  - [`templates/icon-pack/`](./templates/icon-pack) — zero-code **Global** or **Plugin-Exclusive** Icon Pack template (`pack.json` + guide).
+  - [`templates/wallpaper-pack/`](./templates/wallpaper-pack) — zero-code **Static & Animated** Wallpaper Pack template (`pack.json` + guide).
+  - [`templates/plugin-entry.json`](./templates/plugin-entry.json) — copy into `plugins/<your_id>/plugin.json` when submitting a PR.
+- **Production Native Reference Plugins & Asset Packs:**
+  - **[OBS Studio (`OBS-Ballista`)](https://github.com/oparada1988/OBS-Ballista)** — 20–30 FPS zero-disk `SetFrame` VU meters, 2-state keys, scene/source controls, rotary audio mixers, and full live Icon Theme + per-slot Theme Color support.
   - **[Music Assistant (`MASS`)](https://github.com/oparada1988/MASS)** — async WebSockets, live album artwork caching, `200×100` Stream Deck + dial cards, and touchscreen skip zones.
-  - **[OBS Studio (`OBS-Ballista`)](https://github.com/oparada1988/OBS-Ballista)** — 20–30 FPS zero-disk `SetFrame` VU meters, 2-state keys, scene/source controls, and rotary audio mixers.
   - **[Ballista Weather](https://github.com/oparada1988/Ballista-Weather)** — anti-aliased vector weather cards, 24-hour forecast scrubbing dials, and AQI/UV/radar gauges.
   - **[Discord for Ballista (`DiscordSC`)](https://github.com/oparada1988/DiscordSC/tree/DiscordSC-Ballista)** — multi-state toggles (`SetMedia` + `SetState`), voice channel telemetry, and live system accent adaptation (`theme_changed`).
+  - **[OBS Twitch Broadcast (`OBS-Twitch-Icons`)](https://github.com/oparada1988/OBS-Twitch-Icons)** — official OBS-exclusive Icon Theme with 33 glass tiles, `theme_style` for dials/stats, and 32-bit lossless animated `.webp` Live/Rec icons.
+  - **[OBS Cyberpunk Netrunner (`OBS-Cyberpunk-Icons`)](https://github.com/oparada1988/OBS-Cyberpunk-Icons)** — official OBS-exclusive HUD Icon Theme with calm standby PNGs and staggered periodic animated `.webp` burst-glitch active states.
+  - **[Ballista Touch Strip Wallpapers (`Ballista-Wallpapers`)](https://github.com/oparada1988/Ballista-Wallpapers)** — official Touch Strip-only Wallpaper Pack (`800×100`) with 4 static PNGs and 3 zero-jitter lossless animated `.webp` backgrounds.
 
 ---
 
@@ -104,14 +113,21 @@ To avoid PR merge conflicts, each plugin lives in its own folder under `plugins/
 ```text
 Ballista-Market/
 ├── plugins/
+│   ├── com_oparada_BallistaCore/plugin.json
 │   ├── com_oparada_BallistaDiscord/plugin.json
 │   ├── com_oparada_BallistaOBS/plugin.json
+│   ├── com_oparada_BallistaWallpapers/plugin.json
+│   ├── com_oparada_BallistaWaveController/plugin.json
 │   ├── com_oparada_BallistaWeather/plugin.json
 │   ├── com_oparada_GoveeStreamController/plugin.json
 │   ├── com_oparada_MusicAssistant/plugin.json
+│   ├── com_oparada_ObsCyberpunkIcons/plugin.json
+│   ├── com_oparada_ObsTwitchIcons/plugin.json
 │   └── com_oparada_TouchBarInfo/plugin.json
 ├── templates/
+│   ├── icon-pack/
 │   ├── native-rust-plugin/
+│   ├── wallpaper-pack/
 │   └── plugin-entry.json
 ├── scripts/
 │   ├── build_catalog.py
@@ -130,9 +146,14 @@ Ballista-Market/
 | `author` | Yes | `string` | Author handle or display name. |
 | `license` | Yes | `string` | SPDX license identifier (e.g. `"MIT"`, `"GPL-3.0-or-later"`, `"Apache-2.0"`). |
 | `version` | Yes | `string` | Semantic version without `v` prefix (e.g. `"1.0.0"`), matching `manifest.json`. |
-| `runtime` | Yes | `string` | `"ballista"` (Native Ballista) or `"streamcontroller"` (Compatibility Bridge). |
-| `min_ballista_version` | No | `string` | Minimum compatible Ballista version (e.g. `"0.1.0"`, or `"0.1.16"` for `"touch_strip"` plugins). |
-| `category` | Yes | `string` | One of: `Utility`, `System`, `Audio`, `Streaming`, `Productivity`, `Developer`. |
+| `runtime` | Yes | `string` | `"ballista"` (Native Rust), `"streamcontroller"` (Bridge), `"icon_pack"` (Icon Pack), or `"wallpaper_pack"` (Wallpaper Pack). |
+| `min_ballista_version` | No | `string` | Minimum compatible Ballista version (e.g. `"0.1.0"`, `"0.1.16"` for `"touch_strip"`, `"0.4.3"` for icon/wallpaper packs). |
+| `category` | Yes | `string` | One of: `Utility`, `System`, `Audio`, `Streaming`, `Productivity`, `Developer`, `Icons & Wallpapers`. |
+| `icon_scope` | For `icon_pack` | `string` | `"global"` (usable on all keys/dials) or `"plugin"` (exclusive theme for a specific plugin). |
+| `target_plugin` | When `icon_scope="plugin"` | `string` | Target plugin ID (e.g. `"com_oparada_BallistaOBS"`). |
+| `target_plugin_name` | When `icon_scope="plugin"` | `string` | Human-readable target plugin name shown in the Store badge (e.g. `"OBS Studio"`). |
+| `wallpaper_targets` | For `wallpaper_pack` | `string[]` | Supported wallpaper targets: `"full_deck"`, `"keys_only"`, `"touch_strip"`. Packs listing only `["touch_strip"]` receive the **Touch Strip Only** Store badge. |
+| `animated` | No | `boolean` | `true` when an icon pack or wallpaper pack includes animated `.webp`, `.apng`, or `.gif` assets. |
 | `tags` | No | `string[]` | Extra keywords/tags displayed as highlights and used for discovery. |
 | `short_description` | No | `string` | Concise 1-line tagline shown under the detail title and on catalog cards. |
 | `description` | Yes | `string` | Full description shown on the plugin detail page (supports paragraphs via `\n\n`). |

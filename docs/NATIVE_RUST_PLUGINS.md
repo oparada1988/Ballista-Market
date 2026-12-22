@@ -550,3 +550,40 @@ To claim the entire Stream Deck + (`800×100`, 4 dials) or Stream Deck + XL (`12
    ```
    Every `eprintln!(...)` from your plugin appears tagged as `[plugin:<your_plugin_id>]`.
 4. **Publish to Ballista Market:** Tag a GitHub release (`git tag v1.0.0 && git push origin v1.0.0`) using [`.github/workflows/release.yml`](../templates/native-rust-plugin/.github/workflows/release.yml) and follow **[Publishing a Plugin to Ballista Market](./PUBLISHING.md)**.
+
+---
+
+## Plugin-Exclusive Icon Themes & Per-Slot Theme Colors
+
+Native Rust plugins can opt into **Plugin-Exclusive Icon Themes** (installed from **Ballista Store → Icons & Wallpapers**) and per-slot **Theme Color** overrides in Ballista's Appearance tab:
+
+### 1. Host → Plugin Command: `set_icon_theme`
+Ballista sends `set_icon_theme` right after `plugin_initialized`, whenever a pack targeting your `plugin_id` is installed/uninstalled, and whenever the user clicks **Apply as Theme** / **Reset to Default** in the Icon Picker:
+```json
+{
+  "cmd": "set_icon_theme",
+  "pack_id": "com_oparada_ObsCyberpunkIcons",
+  "pack_dir": "/home/user/.local/share/ballista/icon_packs/com_oparada_ObsCyberpunkIcons",
+  "available_packs": [
+    { "id": "com_oparada_ObsTwitchIcons", "name": "OBS Twitch Broadcast", "version": "1.0.1", "dir": "...", "animated": true },
+    { "id": "com_oparada_ObsCyberpunkIcons", "name": "OBS Cyberpunk Netrunner", "version": "1.0.1", "dir": "...", "animated": true }
+  ]
+}
+```
+*(When `"pack_id"` is `null` or empty, revert to your plugin's built-in default rendering.)*
+
+### 2. Plugin → Host Event: `select_icon_theme` (Two-Way Sync)
+Expose an **Icon Theme** `ComboRow` in your Plugin Settings populated from `available_packs` (with `"Default"` at index `0`). When the user switches themes inside Plugin Settings, emit `select_icon_theme` so Ballista persists the binding in `settings/icon_themes.json` and keeps the Icon Picker in sync:
+```json
+{
+  "event": "select_icon_theme",
+  "plugin_id": "com_oparada_BallistaOBS",
+  "pack_id": "com_oparada_ObsCyberpunkIcons"
+}
+```
+*(Emit `"pack_id": ""` to reset to Default.)*
+
+### 3. Per-Slot Theme Color (`_ballista_theme_color`)
+Whenever a Plugin-Exclusive Icon Theme is active for your plugin, Ballista automatically displays a conditional **Theme Color** picker + Reset button inside each slot's **Appearance** tab and forwards the chosen hex color inside `settings["_ballista_theme_color"]` on `create_action` and `update_action_settings`. Use it to chroma-remap key theme tiles and tint themed dial/telemetry frames per slot!
+
+For a complete production implementation (static PNG + variable-delay lossless animated `.webp` decoding, `theme_style` framed dials/stats, and cached HSV chroma-remapping), see **[`OBS-Ballista/src/theme.rs`](https://github.com/oparada1988/OBS-Ballista/blob/main/src/theme.rs)** and **[`docs/ICONS_AND_WALLPAPERS.md`](./ICONS_AND_WALLPAPERS.md)**.
