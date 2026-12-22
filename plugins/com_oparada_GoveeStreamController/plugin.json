@@ -3,7 +3,7 @@
   "name": "Govee",
   "author": "oparada1988",
   "license": "GPL-3.0-or-later",
-  "version": "2.0.0",
+  "version": "2.0.1",
   "runtime": "ballista",
   "min_ballista_version": "0.1.0",
   "category": "Utility",
@@ -18,7 +18,7 @@
   "short_description": "Native Rust Govee smart lighting plugin with hybrid LAN + Cloud control, real-time negative-space bulb keys, RGB rainbow & Kelvin dials, and scene browsing.",
   "description": "A native Rust Govee smart lighting & appliance control suite built specifically for Ballista — seamlessly upgrading existing Govee StreamController installs while keeping your saved API key and buttons.\n\nFeatures hybrid local LAN UDP control (instant <15 ms zero-rate-limit dial scrubbing) with automatic Govee OpenAPI v2 Cloud fallback, transparent LCD keys with a filled lightbulb and negative-space Govee 'G' that dynamically reflects live RGB color, Kelvin temperature, brightness, and static multi-color scene gradients in real time, an All-in-One Stream Deck + dial (Brightness, Color Temperature, and full 0°-360° RGB Rainbow Spectrum), All Lights room targeting, and a live Dial Scene Browser supporting Dynamic Scenes, DIY Scenes, and Snapshots.",
   "github_url": "https://github.com/oparada1988/Govee-Ballista",
-  "download_url": "https://github.com/oparada1988/Govee-Ballista/releases/download/v2.0.0/Govee-Ballista-v2.0.0.zip",
+  "download_url": "https://github.com/oparada1988/Govee-Ballista/releases/download/v2.0.1/Govee-Ballista-v2.0.1.zip",
   "icon": "https://raw.githubusercontent.com/oparada1988/Govee-Ballista/main/assets/icon.png",
   "thumbnail": "https://raw.githubusercontent.com/oparada1988/Govee-Ballista/main/assets/thumbnail.png",
   "screenshots": [
