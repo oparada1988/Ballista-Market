@@ -1,6 +1,6 @@
 {
   "version": "2.0.0",
-  "updated_at": "2026-12-22T16:07:02Z",
+  "updated_at": "2026-12-22T16:44:36Z",
   "categories": [
     "Utility",
     "System",
@@ -590,7 +590,7 @@
       "name": "OBS Cyberpunk Netrunner",
       "author": "oparada1988",
       "license": "GPL-3.0-or-later",
-      "version": "1.0.0",
+      "version": "1.0.1",
       "runtime": "icon_pack",
       "min_ballista_version": "0.4.3",
       "category": "Icons & Wallpapers",
@@ -609,14 +609,16 @@
       "short_description": "Night City HUD OBS Studio icon theme with chamfered cyber-yellow & cyan bevels and staggered lossless animated WebP VHS burst-glitch active states.",
       "description": "An official OBS Studio-exclusive icon theme inspired by Cyberpunk Night City HUDs, featuring chamfered tactical corners, cyber-yellow, electric cyan, and crimson bevels, subtle micro-grid tech plates, and staggered 32-bit lossless animated WebP VHS burst-glitch effects across all active states.\n\nEngineered for zero-compromise Stream Deck + performance: standby keys remain calm and razor-sharp while active keys hold clean between brief periodic RGB chromatic slice glitches — keeping USB HID bandwidth under 8% so 30 FPS OBS audio VU dials remain silky smooth.\n\nCovers all 33 OBS Studio key states with an unobstructed bottom label band. Apply across all OBS keys in one click from Ballista's Icon Picker or OBS Studio Plugin Settings, or assign individual tiles per key.",
       "github_url": "https://github.com/oparada1988/OBS-Cyberpunk-Icons",
-      "download_url": "https://github.com/oparada1988/OBS-Cyberpunk-Icons/releases/download/v1.0.0/OBS-Cyberpunk-Icons-v1.0.0.zip",
+      "download_url": "https://github.com/oparada1988/OBS-Cyberpunk-Icons/releases/download/v1.0.1/OBS-Cyberpunk-Icons-v1.0.1.zip",
       "icon": "https://raw.githubusercontent.com/oparada1988/OBS-Cyberpunk-Icons/main/assets/icon.png",
       "thumbnail": "https://raw.githubusercontent.com/oparada1988/OBS-Cyberpunk-Icons/main/assets/thumbnail.png",
       "screenshots": [
         "https://raw.githubusercontent.com/oparada1988/OBS-Cyberpunk-Icons/main/store/screenshots/01-showcase.png"
       ],
       "surfaces": [
-        "keys"
+        "keys",
+        "dials",
+        "touchscreen"
       ],
       "compatible_devices": [
         "StreamDeckPlus",
@@ -633,7 +635,7 @@
       "name": "OBS Studio",
       "author": "oparada1988",
       "license": "GPL-3.0-or-later",
-      "version": "1.1.0",
+      "version": "1.1.1",
       "runtime": "ballista",
       "min_ballista_version": "0.1.0",
       "category": "Streaming",
@@ -647,7 +649,7 @@
       "short_description": "Flagship native Rust OBS Studio suite with 30 FPS live dial VU meters, symbolic keys, 2-state custom icons, and full obs-websocket v5 control.",
       "description": "A flagship native Rust OBS Studio control suite built specifically for Ballista over built-in obs-websocket v5 — zero extra OBS plugins required.\n\nFeatures pure #000000 black LCD keys with borderless active accent washes, real monochrome symbolic icons, full 2-state per-key custom icon support, 30 FPS Stream Deck + stereo dial VU meters (Smooth Stereo Bars and Segmented LED Console with floating peak hold and muted-mic activity alerts), live Ballista accent color sync on scenes, source visibility with nested groups, animated Stream/Record/Chapter/Replay/VirtualCam controls with long-press safety, Studio Mode & transitions, media scrubbing, live filter parameter dials, screenshots, and real-time OBS performance stats.",
       "github_url": "https://github.com/oparada1988/OBS-Ballista",
-      "download_url": "https://github.com/oparada1988/OBS-Ballista/releases/download/v1.1.0/Ballista-OBS-v1.1.0.zip",
+      "download_url": "https://github.com/oparada1988/OBS-Ballista/releases/download/v1.1.1/Ballista-OBS-v1.1.1.zip",
       "icon": "https://raw.githubusercontent.com/oparada1988/OBS-Ballista/main/assets/icon.png",
       "thumbnail": "https://raw.githubusercontent.com/oparada1988/OBS-Ballista/main/assets/thumbnail.png",
       "screenshots": [
@@ -795,7 +797,7 @@
       "name": "OBS Twitch Broadcast",
       "author": "oparada1988",
       "license": "GPL-3.0-or-later",
-      "version": "1.0.0",
+      "version": "1.0.1",
       "runtime": "icon_pack",
       "min_ballista_version": "0.4.3",
       "category": "Icons & Wallpapers",
@@ -813,14 +815,16 @@
       "short_description": "Official Twitch-inspired OBS Studio icon theme with 33 glass tiles and 32-bit lossless animated Stream LIVE & Record REC WebP icons.",
       "description": "An official OBS Studio-exclusive icon theme designed for Ballista featuring deep obsidian-purple glass tiles, electric Twitch violet and neon red accents, and razor-sharp 32-bit lossless animated WebP icons for Stream LIVE and Record REC.\n\nCovers every OBS Studio LCD key state (Stream, Record, Pause, Mic, Desktop Audio, Scene Program/Preview/Idle, Source Visibility, Replay Buffer, Chapter Marker, Virtual Camera, Studio Mode, Media Control, Source Filters, Screenshot, Collection/Profile, and Live Stats) with a clean bottom typography zone so live OBS timers and scene names stay crisp and legible.\n\nApply to all OBS Studio keys in one click from Ballista's Icon Picker or OBS Studio Plugin Settings, or pick any individual tile per key.",
       "github_url": "https://github.com/oparada1988/OBS-Twitch-Icons",
-      "download_url": "https://github.com/oparada1988/OBS-Twitch-Icons/releases/download/v1.0.0/OBS-Twitch-Icons-v1.0.0.zip",
+      "download_url": "https://github.com/oparada1988/OBS-Twitch-Icons/releases/download/v1.0.1/OBS-Twitch-Icons-v1.0.1.zip",
       "icon": "https://raw.githubusercontent.com/oparada1988/OBS-Twitch-Icons/main/assets/icon.png",
       "thumbnail": "https://raw.githubusercontent.com/oparada1988/OBS-Twitch-Icons/main/assets/thumbnail.png",
       "screenshots": [
         "https://raw.githubusercontent.com/oparada1988/OBS-Twitch-Icons/main/store/screenshots/01-showcase.png"
       ],
       "surfaces": [
-        "keys"
+        "keys",
+        "dials",
+        "touchscreen"
       ],
       "compatible_devices": [
         "StreamDeckPlus",

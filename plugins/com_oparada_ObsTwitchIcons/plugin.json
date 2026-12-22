@@ -3,7 +3,7 @@
   "name": "OBS Twitch Broadcast",
   "author": "oparada1988",
   "license": "GPL-3.0-or-later",
-  "version": "1.0.0",
+  "version": "1.0.1",
   "runtime": "icon_pack",
   "min_ballista_version": "0.4.3",
   "category": "Icons & Wallpapers",
@@ -21,14 +21,16 @@
   "short_description": "Official Twitch-inspired OBS Studio icon theme with 33 glass tiles and 32-bit lossless animated Stream LIVE & Record REC WebP icons.",
   "description": "An official OBS Studio-exclusive icon theme designed for Ballista featuring deep obsidian-purple glass tiles, electric Twitch violet and neon red accents, and razor-sharp 32-bit lossless animated WebP icons for Stream LIVE and Record REC.\n\nCovers every OBS Studio LCD key state (Stream, Record, Pause, Mic, Desktop Audio, Scene Program/Preview/Idle, Source Visibility, Replay Buffer, Chapter Marker, Virtual Camera, Studio Mode, Media Control, Source Filters, Screenshot, Collection/Profile, and Live Stats) with a clean bottom typography zone so live OBS timers and scene names stay crisp and legible.\n\nApply to all OBS Studio keys in one click from Ballista's Icon Picker or OBS Studio Plugin Settings, or pick any individual tile per key.",
   "github_url": "https://github.com/oparada1988/OBS-Twitch-Icons",
-  "download_url": "https://github.com/oparada1988/OBS-Twitch-Icons/releases/download/v1.0.0/OBS-Twitch-Icons-v1.0.0.zip",
+  "download_url": "https://github.com/oparada1988/OBS-Twitch-Icons/releases/download/v1.0.1/OBS-Twitch-Icons-v1.0.1.zip",
   "icon": "https://raw.githubusercontent.com/oparada1988/OBS-Twitch-Icons/main/assets/icon.png",
   "thumbnail": "https://raw.githubusercontent.com/oparada1988/OBS-Twitch-Icons/main/assets/thumbnail.png",
   "screenshots": [
     "https://raw.githubusercontent.com/oparada1988/OBS-Twitch-Icons/main/store/screenshots/01-showcase.png"
   ],
   "surfaces": [
-    "keys"
+    "keys",
+    "dials",
+    "touchscreen"
   ],
   "compatible_devices": [
     "StreamDeckPlus",
