@@ -1,6 +1,6 @@
 {
   "version": "2.0.0",
-  "updated_at": "2026-12-22T16:00:11Z",
+  "updated_at": "2026-12-22T16:00:40Z",
   "categories": [
     "Utility",
     "System",
@@ -626,7 +626,7 @@
         "StreamDeckMini",
         "StreamDeckNeo"
       ],
-      "added_at": "2026-12-22T16:00:11Z"
+      "added_at": "2026-12-22T16:00:20Z"
     },
     {
       "id": "com_oparada_BallistaOBS",
@@ -830,7 +830,7 @@
         "StreamDeckMini",
         "StreamDeckNeo"
       ],
-      "added_at": "2026-12-22T16:00:11Z"
+      "added_at": "2026-12-22T16:00:20Z"
     },
     {
       "id": "com_mattdubs9699_SportsScores",
