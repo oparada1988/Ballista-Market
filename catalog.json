@@ -1,6 +1,6 @@
 {
   "version": "2.0.0",
-  "updated_at": "2026-12-21T21:25:26Z",
+  "updated_at": "2026-12-22T00:24:38Z",
   "categories": [
     "Utility",
     "System",
@@ -385,65 +385,64 @@
     },
     {
       "id": "com_oparada_GoveeStreamController",
-      "name": "Govee Controller",
+      "name": "Govee",
       "author": "oparada1988",
       "license": "GPL-3.0-or-later",
-      "version": "1.0.1",
-      "runtime": "streamcontroller",
+      "version": "2.0.0",
+      "runtime": "ballista",
       "min_ballista_version": "0.1.0",
       "category": "Utility",
       "tags": [
         "Smart Home",
         "Lighting",
-        "Utility"
+        "Govee",
+        "RGB",
+        "LAN",
+        "Native Rust"
       ],
-      "short_description": "Control Govee smart lights, LED strips, scenes, and home appliances from your Stream Deck.",
-      "description": "Connect your Govee smart lighting and home appliances directly to your Stream Deck.\n\nToggle device power, adjust brightness levels, set custom RGB colors, and trigger preset lighting scenes with instant visual feedback.",
-      "github_url": "https://github.com/oparada1988/Govee-Streamcontroller",
-      "download_url": "https://github.com/oparada1988/Govee-Streamcontroller/archive/refs/heads/main.zip",
-      "icon": "https://raw.githubusercontent.com/oparada1988/Govee-Streamcontroller/main/assets/govee.png",
-      "thumbnail": "https://raw.githubusercontent.com/oparada1988/Govee-Streamcontroller/main/assets/thumbnail.png",
-      "screenshots": [],
+      "short_description": "Native Rust Govee smart lighting plugin with hybrid LAN + Cloud control, real-time negative-space bulb keys, RGB rainbow & Kelvin dials, and scene browsing.",
+      "description": "A native Rust Govee smart lighting & appliance control suite built specifically for Ballista — seamlessly upgrading existing Govee StreamController installs while keeping your saved API key and buttons.\n\nFeatures hybrid local LAN UDP control (instant <15 ms zero-rate-limit dial scrubbing) with automatic Govee OpenAPI v2 Cloud fallback, transparent LCD keys with a filled lightbulb and negative-space Govee 'G' that dynamically reflects live RGB color, Kelvin temperature, brightness, and static multi-color scene gradients in real time, an All-in-One Stream Deck + dial (Brightness, Color Temperature, and full 0°-360° RGB Rainbow Spectrum), All Lights room targeting, and a live Dial Scene Browser supporting Dynamic Scenes, DIY Scenes, and Snapshots.",
+      "github_url": "https://github.com/oparada1988/Govee-Ballista",
+      "download_url": "https://github.com/oparada1988/Govee-Ballista/releases/download/v2.0.0/Govee-Ballista-v2.0.0.zip",
+      "icon": "https://raw.githubusercontent.com/oparada1988/Govee-Ballista/main/assets/icon.png",
+      "thumbnail": "https://raw.githubusercontent.com/oparada1988/Govee-Ballista/main/assets/thumbnail.png",
+      "screenshots": [
+        "https://raw.githubusercontent.com/oparada1988/Govee-Ballista/main/store/screenshots/01-keys.png",
+        "https://raw.githubusercontent.com/oparada1988/Govee-Ballista/main/store/screenshots/02-dials.png"
+      ],
       "surfaces": [
         "keys",
-        "dials"
+        "dials",
+        "touchscreen"
       ],
       "compatible_devices": [
-        "StreamDeckPlus",
-        "StreamDeckPlusXL",
-        "StreamDeckXL",
+        "StreamDeckOriginal",
         "StreamDeckMK2",
         "StreamDeckMini",
-        "StreamDeckNeo"
+        "StreamDeckXL",
+        "StreamDeckNeo",
+        "StreamDeckPlus",
+        "StreamDeckPlusXL",
+        "StreamDeckPedal",
+        "StreamDeckStudio"
       ],
       "actions": [
         {
-          "name": "Power Toggle",
-          "description": "Turn Govee lights and smart appliances on or off",
-          "surfaces": [
-            "keys"
-          ]
-        },
-        {
-          "name": "Brightness Control",
-          "description": "Set or step light brightness percentages",
+          "name": "Light Control",
+          "description": "Unified Power, Brightness, Kelvin Temperature, RGB Color, Quick Presets, and All Lights control on keys & Stream Deck + dials (with live RGB rainbow & Kelvin scrubbing and negative-space bulb feedback)",
           "surfaces": [
             "keys",
-            "dials"
+            "dials",
+            "touchscreen"
           ]
         },
         {
-          "name": "Color Picker",
-          "description": "Apply custom RGB color presets with one press",
+          "name": "Apply Scene",
+          "description": "Trigger Govee Dynamic Scenes, DIY Scenes, and Snapshots on keys or browse and apply scenes live on Stream Deck + dials",
           "surfaces": [
-            "keys"
-          ]
-        },
-        {
-          "name": "Scene Trigger",
-          "description": "Activate built-in Govee lighting scenes and effects",
-          "surfaces": [
-            "keys"
+            "keys",
+            "dials",
+            "touchscreen"
           ]
         }
       ],
