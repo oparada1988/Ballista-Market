@@ -1,6 +1,6 @@
 {
   "version": "2.0.0",
-  "updated_at": "2026-12-28T00:12:35Z",
+  "updated_at": "2026-12-29T00:12:26Z",
   "categories": [
     "Utility",
     "System",
@@ -14,9 +14,9 @@
     "com_oparada_BallistaWallpapers",
     "com_oparada_ObsCyberpunkIcons",
     "com_oparada_ObsTwitchIcons",
-    "com_oparada_BallistaCore",
     "com_oparada_GoveeStreamController",
-    "com_oparada_BallistaWaveController"
+    "com_oparada_BallistaWaveController",
+    "com_oparada_MusicAssistant"
   ],
   "plugins": [
     {
