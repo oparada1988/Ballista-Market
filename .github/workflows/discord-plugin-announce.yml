@@ -1,0 +1,60 @@
+name: Announce Plugin Updates to Discord
+
+on:
+  push:
+    branches:
+      - main
+    paths:
+      - "plugins/*/plugin.json"
+  workflow_dispatch:
+    inputs:
+      plugin_id:
+        description: "Plugin ID to announce (e.g. com_oparada_BallistaWeather)"
+        required: true
+        type: string
+      previous_version:
+        description: "Optional previous version for update badge (e.g. 1.2.1)"
+        required: false
+        default: ""
+        type: string
+      is_new:
+        description: "Announce as a brand-new plugin instead of an update"
+        required: false
+        default: false
+        type: boolean
+
+jobs:
+  discord-announce:
+    name: Post Plugin Update Announcement to Discord
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+
+      - name: Announce plugin release(s) to Discord
+        env:
+          DISCORD_WEBHOOK_URL: ${{ secrets.DISCORD_WEBHOOK_URL }}
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          GITHUB_REPOSITORY: ${{ github.repository }}
+          EVENT_NAME: ${{ github.event_name }}
+          BEFORE_SHA: ${{ github.event.before }}
+          AFTER_SHA: ${{ github.sha }}
+          INPUT_PLUGIN_ID: ${{ inputs.plugin_id }}
+          INPUT_PREV_VERSION: ${{ inputs.previous_version }}
+          INPUT_IS_NEW: ${{ inputs.is_new }}
+        run: |
+          set -euo pipefail
+          if [ "$EVENT_NAME" = "workflow_dispatch" ]; then
+            ARGS=(--plugin-id "$INPUT_PLUGIN_ID")
+            if [ -n "$INPUT_PREV_VERSION" ]; then
+              ARGS+=(--prev-version "$INPUT_PREV_VERSION")
+            fi
+            if [ "$INPUT_IS_NEW" = "true" ]; then
+              ARGS+=(--is-new)
+            fi
+            python3 scripts/announce_discord.py "${ARGS[@]}"
+          else
+            python3 scripts/announce_discord.py --before "$BEFORE_SHA" --after "$AFTER_SHA"
+          fi

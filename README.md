@@ -1,4 +1,8 @@
-# Ballista Market
+<p align="center">
+  <img src="assets/ballista-market-icon.png" alt="Ballista Market Icon" width="128" height="128" />
+</p>
+
+<h1 align="center">Ballista Market</h1>
 
 The official community plugin catalog for **[Ballista](https://github.com/oparada1988/Ballista)** — a fast, native Linux controller for Elgato Stream Deck hardware.
 
