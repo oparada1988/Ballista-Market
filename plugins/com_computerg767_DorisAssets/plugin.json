@@ -1,0 +1,31 @@
+{
+  "id": "com_computerg767_DorisAssets",
+  "name": "Doris Assets",
+  "author": "computerg767",
+  "license": "MIT",
+  "version": "1.0.1",
+  "runtime": "icon_pack",
+  "min_ballista_version": "0.4.3",
+  "category": "Icons & Wallpapers",
+  "icon_scope": "global",
+  "animated": true,
+  "tags": ["Icons", "Global", "Doris", "Stream Deck"],
+  "short_description": "Curated global icons and digital assets for Stream Deck keys, folders, launchers, and Ballista.",
+  "description": "A normalized global icon pack for Ballista with icons across AI, dev, homelab, gaming, shopping, streaming, and social media.\n\nBrowse and search icons directly inside Appearance -> Browse Icon... -> Global Packs.",
+  "github_url": "https://github.com/computerg767/doris-assets",
+  "download_url": "https://github.com/computerg767/doris-assets/releases/download/v1.0.1/doris-assets-v1.0.1.zip",
+  "icon": "https://raw.githubusercontent.com/computerg767/doris-assets/main/assets/icon.png",
+  "thumbnail": "https://raw.githubusercontent.com/computerg767/doris-assets/main/assets/thumbnail.png",
+  "screenshots": [
+    "https://raw.githubusercontent.com/computerg767/doris-assets/main/store/screenshots/01-showcase.png"
+  ],
+  "surfaces": ["keys", "dials"],
+  "compatible_devices": [
+    "StreamDeckPlus",
+    "StreamDeckPlusXL",
+    "StreamDeckXL",
+    "StreamDeckMK2",
+    "StreamDeckMini",
+    "StreamDeckNeo"
+  ]
+}
