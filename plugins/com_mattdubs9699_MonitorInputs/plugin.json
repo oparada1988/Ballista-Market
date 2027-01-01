@@ -3,7 +3,7 @@
   "name": "Monitor Inputs",
   "author": "Mattdubs9699",
   "license": "MIT",
-  "version": "2.1.0",
+  "version": "2.1.2",
   "runtime": "ballista",
   "min_ballista_version": "0.3.0",
   "category": "Utility",
@@ -14,9 +14,9 @@
     "Native Rust"
   ],
   "short_description": "Switch every monitor's input from your Stream Deck.",
-  "description": "Switch your monitors between HDMI, DisplayPort and other inputs without reaching for their buttons.\n\nDrag Switch Input onto your deck once per monitor. Each key shows a monitor's maker, location and current input, and a press switches it to the next input. Keys pick their monitors automatically, or you can choose one in Action Settings. Locations such as Left, Center or Top Right come from your desktop's display settings. Press Rescan in Action Settings to find the inputs that have a picture; screens go dark for a moment while it tries them. Keep Auto Input (or Auto Source) turned on in each monitor's own menu, or a monitor can get stuck on an input without a picture.\n\nFor 64-bit PCs (x86_64) only. Needs ddcutil, access to /dev/i2c-* and monitors with DDC/CI turned on. Not supported on Hyprland yet.",
+  "description": "Switch your monitors between HDMI, DisplayPort and other inputs without reaching for their buttons.\n\nDrag Switch Input onto your deck once per monitor. Each key shows a monitor's maker, location and current input, and a press switches it to the next input. A new key takes the first monitor without one, or you can choose another in Action Settings. Locations such as Left, Center or Top Right come from your desktop's display settings. Press Rescan in Action Settings to find the inputs that have a picture; screens go dark for a moment while it tries them. Keep Auto Input (or Auto Source) turned on in each monitor's own menu, or a monitor can get stuck on an input without a picture.\n\nFor 64-bit PCs (x86_64) only. Needs ddcutil, access to /dev/i2c-* and monitors with DDC/CI turned on. Not supported on Hyprland yet.",
   "github_url": "https://github.com/Mattdubs9699/MonitorInputs",
-  "download_url": "https://github.com/Mattdubs9699/MonitorInputs/releases/download/v2.1.0/monitor-inputs-ballista-2.1.0.zip",
+  "download_url": "https://github.com/Mattdubs9699/MonitorInputs/releases/download/v2.1.2/monitor-inputs-ballista-2.1.2.zip",
   "icon": "https://raw.githubusercontent.com/Mattdubs9699/MonitorInputs/main/assets/icon.png",
   "thumbnail": "https://raw.githubusercontent.com/Mattdubs9699/MonitorInputs/main/assets/thumbnail.png",
   "screenshots": [
