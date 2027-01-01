@@ -195,12 +195,13 @@ def build_discord_payload(
     if short_desc:
         desc_parts.append(f"\n> {short_desc}")
 
-    if release_notes:
+    if is_new:
+        if full_desc and full_desc != short_desc:
+            desc_parts.append(f"\n### ✨ Overview\n{truncate_markdown(full_desc, 1400)}")
+        elif release_notes:
+            desc_parts.append(f"\n### ✨ Highlights\n{truncate_markdown(release_notes)}")
+    elif release_notes:
         desc_parts.append(f"\n### 📝 What's Changed\n{truncate_markdown(release_notes)}")
-    elif is_new and full_desc:
-        first_para = full_desc.split("\n\n", 1)[0].strip()
-        if first_para and first_para != short_desc:
-            desc_parts.append(f"\n{truncate_markdown(first_para, 900)}")
 
     links = []
     if release_url:

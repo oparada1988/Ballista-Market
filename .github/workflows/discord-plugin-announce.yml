@@ -1,4 +1,4 @@
-name: Announce Plugin Updates to Discord
+name: Announce New Plugins & Updates to Discord
 
 on:
   push:
@@ -25,7 +25,7 @@ on:
 
 jobs:
   discord-announce:
-    name: Post Plugin Update Announcement to Discord
+    name: Post New Plugin & Update Announcements to Discord
     runs-on: ubuntu-latest
     steps:
       - name: Checkout repository
