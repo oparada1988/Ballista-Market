@@ -291,6 +291,7 @@ fn main() {
                             states: Vec::new(),
                             show_labels: true,
                             editable_labels: None,
+                            show_in_sidebar: true,
                         },
                         BridgeActionMeta {
                             action_id: format!("{PLUGIN_ID}::QuickAction"),
@@ -315,6 +316,7 @@ fn main() {
                             ],
                             show_labels: true,
                             editable_labels: None,
+                            show_in_sidebar: true,
                         },
                         BridgeActionMeta {
                             action_id: format!("{PLUGIN_ID}::TouchStripBannerAction"),
@@ -328,6 +330,7 @@ fn main() {
                             states: Vec::new(),
                             show_labels: false,
                             editable_labels: None,
+                            show_in_sidebar: true,
                         },
                     ],
                 });

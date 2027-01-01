@@ -144,6 +144,7 @@ BridgeActionMeta {
     ],
     show_labels: true,
     editable_labels: None,
+    show_in_sidebar: true,
 }
 ```
 
@@ -203,6 +204,12 @@ Each action in `manifest.json` and `BridgeActionMeta` (`plugin_initialized`) can
 > **Tip:** Declare `"show_labels"` (and optional `"editable_labels"`) in **both** `manifest.json` and `BridgeActionMeta` in `plugin_initialized` so the policy is active immediately on startup and stays authoritative once initialized.
 >
 > *(Python StreamController plugins can also set `show_labels = False` and optional `editable_labels = True/False` on their `ActionHolder` or `ActionBase` subclass.)*
+
+### Hiding Internal Folder Sub-Actions (`show_in_sidebar`)
+
+When a plugin creates folder contents via [`open_folder` or `create_folder`](#9-host-side-plugin-folders-open_folder-close_folder-create_folder), you often want internal sub-actions (such as `HomeAssistant::EntityToggle` or `HomeAssistant::RoomDimmer`) registered so Ballista knows their `show_labels`, `editable_labels`, `states`, and surface capabilities — **without cluttering the right-hand Actions sidebar**.
+
+Set `"show_in_sidebar": false` on those sub-actions in both `manifest.json` and `BridgeActionMeta` (`plugin_initialized`). The field defaults to `true`, so existing plugins need no changes.
 
 ### Simultaneous Multi-Position & Per-State Labels (`top`, `center`, `bottom`, Ballista v0.2.11+)
 
@@ -313,7 +320,7 @@ Write one JSON object per line to `stdout` with `"event"`:
 
 | `event` | Fields | Description |
 | :--- | :--- | :--- |
-| `"plugin_initialized"` | `plugin_id`, `plugin_name`, `has_settings`, `selector_icon_path`, `selector_icon_name`, `actions: Vec<BridgeActionMeta>` | Registers the plugin and all actions (including `states`, surface caps, and optional `show_labels` / `editable_labels` in v0.2.10+). |
+| `"plugin_initialized"` | `plugin_id`, `plugin_name`, `has_settings`, `selector_icon_path`, `selector_icon_name`, `actions: Vec<BridgeActionMeta>` | Registers the plugin and all actions (including `states`, surface caps, `show_labels` / `editable_labels`, and optional `show_in_sidebar`). |
 | `"plugin_init_error"` | `plugin_id`, `error`, `traceback?` | Reports a fatal startup error to Ballista. |
 | `"set_media"` | `slot`, `media_path`, `size?`, `valign?`, `halign?`, `state?`, `transition?` | Sets a static PNG/SVG/JPEG/WebP or animated **GIF / WebP / APNG** (up to 240 frames) for the active state or a specific `state: 0 \| 1`. Optional `transition` *(v0.1.18+)* smoothly animates static image swaps on the host. Skips states with `custom_icon_override`. |
 | `"set_frame"` | `slot`, `data` *(base64)*, `format?` (`"rgba"` \| `"png"` \| `"jpeg"`), `width?`, `height?`, `x?`, `y?`, `transition?` | Streams a zero-disk live frame directly to Canvas + Stream Deck hardware. `"rgba"` requires `width` & `height` (`len == width * height * 4`). Optional `(x, y)` pushes a partial dirty-rect onto a Touch Strip. Optional `transition` *(v0.1.18+)* triggers a host-driven 60 FPS Canvas / ~30 FPS hardware transition from the slot's previous frame. Automatically skipped when `custom_icon_override` is active on keys/dials. |
@@ -326,6 +333,9 @@ Write one JSON object per line to `stdout` with `"event"`:
 | `"highlight_dials"` | `slot?`, `dials: Vec<usize>` | Highlights specific rotary dials on Ballista's Studio Canvas (pass `[]` to clear). |
 | `"set_brightness"` | `slot?`, `brightness?` (`0..=100`), `delta?` (`i16`) | Adjusts hardware backlight brightness for the slot's device. |
 | `"request_file_picker"` | `slot`, `current_path`, `title` | Opens a native GTK4 image picker (`*.png`, `*.apng`, `*.jpg`, `*.jpeg`, `*.webp`, `*.gif`); result returns in `cmd: "file_picked"`. |
+| `"open_folder"` | `slot`, `folder_id?`, `folder_name`, `slide_to_exit?`, `pages?` / `items?`, `dials?`, `touchscreen?` | Opens (or live-refreshes in place) a transient, plugin-managed dynamic folder on the deck owning `slot` — zero `profiles.json` writes and zero restarts (see [Section 9](#9-host-side-plugin-folders-open_folder-close_folder-create_folder)). |
+| `"close_folder"` | `slot`, `folder_id?` | Closes the currently open transient folder if owned by the calling plugin. |
+| `"create_folder"` | `slot`, `folder_name`, `folder_color?`, `icon_path?`, `icon_scale?`, `slide_to_exit?`, `open_immediately?`, `pages?` / `items?`, `dials?`, `touchscreen?` | Permanently converts the calling plugin's key `slot` into a real, user-editable `ballista.folder` populated with the plugin's own actions and persists atomically with zero restarts. |
 | `"show_error"` / `"hide_error"` | `slot`, `duration?` *(seconds)* | Reports/clears an action error state in Ballista logs. |
 | `"notification"` | `icon`, `title`, `body` | Logs/emits a plugin status notification. |
 
@@ -535,7 +545,166 @@ To claim the entire Stream Deck + (`800×100`, 4 dials) or Stream Deck + XL (`12
 
 ---
 
-## 9. Local Testing, Debugging & Packaging
+## 9. Host-Side Plugin Folders (`open_folder`, `close_folder`, `create_folder`)
+
+Native plugins never need to restart Ballista or edit `profiles.json` to present multi-key subpages. Ballista exposes **two host-mediated folder modes** over JSONL IPC (available in Ballista `v0.6.1+`), sharing the same validated page schema:
+
+| Mode | Events | Parent Key Behavior | Stored in `profiles.json`? | Best Used For |
+| :--- | :--- | :--- | :---: | :--- |
+| **Dynamic Live Folder** | `open_folder`, `close_folder` | Parent key **stays** your plugin action (showing live summary stats & Inspector config) | **No** (transient, in-memory) | **Home Assistant Rooms**, Govee/Hue rooms, Music Assistant playlists, live device lists that change over time |
+| **Persistent Starter Folder** | `create_folder` | Parent key is **replaced** by a real `ballista.folder` that users can customize, rename, or rearrange | **Yes** (atomic save, zero restart) | Setup wizards, customizable starter pages (e.g., an OBS Streaming Deck or Monitor Inputs starter folder) |
+
+### Example 1: Dynamic Live Room Folder (`open_folder` with Auto-Pagination)
+
+Suppose you build a **Home Assistant** plugin where a single **Room** key (`Living Room`) displays live room telemetry (`"3/5 on · 72°F"`) on the main page. When pressed, it opens a transient live folder containing every light, switch, and scene in that room — plus rotary dials on Stream Deck + / + XL!
+
+1. **Register internal sub-actions with `show_in_sidebar: false`:**
+   ```rust
+   actions: vec![
+       // Visible in Ballista's Actions sidebar:
+       BridgeActionMeta {
+           action_id: format!("{PLUGIN_ID}::Room"),
+           action_name: "Room".into(),
+           icon_name: "go-home-symbolic".into(),
+           icon_path: String::new(),
+           supports_key: true,
+           supports_dial: false,
+           supports_touchscreen: false,
+           supports_touch_strip: false,
+           states: Vec::new(),
+           show_labels: false,
+           editable_labels: None,
+           show_in_sidebar: true,
+       },
+       // Internal folder-only sub-actions (hidden from sidebar, full metadata preserved):
+       BridgeActionMeta {
+           action_id: format!("{PLUGIN_ID}::EntityToggle"),
+           action_name: "Entity".into(),
+           icon_name: "display-brightness-symbolic".into(),
+           icon_path: String::new(),
+           supports_key: true,
+           supports_dial: false,
+           supports_touchscreen: false,
+           supports_touch_strip: false,
+           states: vec![
+               BridgeActionStateMeta { label: "Off".into(), default_icon: String::new() },
+               BridgeActionStateMeta { label: "On".into(), default_icon: String::new() },
+           ],
+           show_labels: true,
+           editable_labels: Some(false),
+           show_in_sidebar: false,
+       },
+       BridgeActionMeta {
+           action_id: format!("{PLUGIN_ID}::RoomDimmer"),
+           action_name: "Room Dimmer".into(),
+           icon_name: "display-brightness-symbolic".into(),
+           icon_path: String::new(),
+           supports_key: false,
+           supports_dial: true,
+           supports_touchscreen: true,
+           supports_touch_strip: false,
+           states: Vec::new(),
+           show_labels: false,
+           editable_labels: None,
+           show_in_sidebar: false,
+       },
+   ]
+   ```
+
+2. **Emit `open_folder` on `key_event` (`"short_up"` or `"down"`):**
+   Use the flat **`items`** array whenever you want Ballista to **automatically flow keys across any Stream Deck grid** (Mini, +, MK.2, XL, + XL, Studio) and **auto-paginate up to 10 pages** while automatically placing Ballista's `Back` button on Key `0` of every page:
+
+   ```json
+   {
+     "event": "open_folder",
+     "slot": "CL26L3A07425::key_3",
+     "folder_id": "ha_area:living_room",
+     "folder_name": "Living Room",
+     "slide_to_exit": false,
+     "items": [
+       {
+         "action_id": "com_dev_HomeAssistant::EntityToggle",
+         "action_name": "Ceiling",
+         "title": "Ceiling",
+         "settings": { "entity_id": "light.living_room_ceiling" }
+       },
+       {
+         "action_id": "com_dev_HomeAssistant::EntityToggle",
+         "action_name": "Floor Lamp",
+         "title": "Floor Lamp",
+         "settings": { "entity_id": "light.floor_lamp" }
+       }
+     ],
+     "dials": {
+       "0": {
+         "action_id": "com_dev_HomeAssistant::RoomDimmer",
+         "action_name": "Brightness",
+         "settings": { "area_id": "living_room" }
+       }
+     }
+   }
+   ```
+
+   - **Live in-place refresh:** If Home Assistant reports a new entity while `"ha_area:living_room"` is currently open, re-emit `open_folder` with the **same `folder_id`** — Ballista updates the folder's pages in place without pushing a duplicate stack frame or kicking the user out.
+   - **Programmatic exit (`close_folder`):** After a one-shot pick (such as tapping a Scene or Playlist), emit `{"event":"close_folder","slot":"<slot>","folder_id":"ha_area:living_room"}` to return cleanly to the parent page.
+   - **Zero `profiles.json` churn:** While inside a transient folder, `set_media`, `set_label`, `set_state`, and `set_settings` update live visuals & hardware with zero disk writes to `profiles.json`. The Canvas breadcrumb displays `·  Live`, and drag-drop/delete/add-page edits are safely locked while viewing a transient folder.
+
+### Example 2: Persistent Editable Folder (`create_folder` with Explicit `pages`)
+
+When you want exact per-slot placement across specific rows/columns and want the user to own and customize the resulting folder afterward, pass explicit **`pages`** to `create_folder`:
+
+```json
+{
+  "event": "create_folder",
+  "slot": "CL26L3A07425::key_5",
+  "folder_name": "Streaming Starter",
+  "folder_color": "#4da3ff",
+  "icon_path": "/home/user/.local/share/ballista/plugins/com_dev_MyPlugin/assets/icon.png",
+  "icon_scale": 80,
+  "slide_to_exit": false,
+  "open_immediately": true,
+  "pages": [
+    {
+      "name": "Scenes",
+      "keys": {
+        "1": { "action_id": "com_dev_MyPlugin::Scene", "action_name": "Main", "settings": { "scene": "Main" } },
+        "2": { "action_id": "com_dev_MyPlugin::Scene", "action_name": "BRB", "settings": { "scene": "BRB" } }
+      },
+      "dials": {
+        "0": { "action_id": "com_dev_MyPlugin::Mixer", "action_name": "Mic", "settings": { "source": "Mic" } }
+      }
+    }
+  ]
+}
+```
+
+### Schema Reference (`BridgeFolderSlotSpec` & `BridgeFolderPageSpec`)
+
+- **`BridgeFolderSlotSpec` fields:**
+  - `action_id` *(required)* — Must belong to your own plugin (e.g., `"com_dev_MyPlugin::SubAction"`).
+  - `action_name` *(optional)* — Display label fallback (defaults to the registered action name or stem).
+  - `title` / `show_title` *(optional)* — Initial title text and visibility (inherits registered `show_labels` policy when omitted).
+  - `icon_path` / `icon_scale` *(optional)* — Initial resting icon path and scale (`20..=100`).
+  - `bg_color` *(optional)* — Optional `#RRGGBB` / `#RRGGBBAA` key background fill.
+  - `settings` *(optional JSON map)* — Initial `raw_settings` delivered back to your plugin via `create_action` as soon as the folder opens.
+- **`BridgeFolderPageSpec` fields:**
+  - `name` *(optional)* — Custom page title (e.g., `"Lights"`, `"Climate"`).
+  - `keys` *(map of `"1"` or `"key_1"` → `BridgeFolderSlotSpec`)* — Explicit key placements.
+  - `dials` *(map of `"0"` or `"dial_0"` → `BridgeFolderSlotSpec`)* — Explicit dial placements.
+  - `touchscreen` *(optional `BridgeFolderSlotSpec`)* — Panoramic Touch Strip action on touchscreen decks.
+- **`pages` vs. `items`:** If `pages` is non-empty, Ballista uses your explicit page maps (up to 10 pages). If `pages` is omitted/empty, Ballista auto-flows `items` across available key slots (skipping Key `0` unless `slide_to_exit: true` on a touchscreen deck) across up to 10 pages and attaches top-level `dials` / `touchscreen` to Page 1.
+
+### Host Security & Safety Guardrails
+
+Ballista enforces strict containment on every folder event:
+1. **Verified Sender Identity:** Ballista authenticates the calling plugin from its OS process handle — any self-reported `sender_plugin_id` in JSON is ignored.
+2. **Slot Ownership:** `create_folder` requires `slot` to be owned by the calling plugin on the active persistent page. `open_folder` requires `slot` to be owned by the calling plugin (or `folder_id` to match an already-open transient folder owned by that same plugin).
+3. **Same-Plugin Containment:** Every action inside `pages`, `items`, `dials`, and `touchscreen` MUST belong to the calling plugin. Requests attempting to inject `ballista.*`, `system`, or another plugin's actions are rejected outright.
+4. **Always Escapable & Bounded:** Ballista automatically places `ballista.folder_back` at Key `0` on every page (unless `slide_to_exit: true` on a touchscreen deck), caps folders at **10 pages**, clamps indices to the target deck's grid, and limits nested transient folders to **5 levels**.
+
+---
+
+## 10. Local Testing, Debugging & Packaging
 
 1. **Build & package locally** using the template's [`build-package.sh`](../templates/native-rust-plugin/build-package.sh):
    ```bash
@@ -553,7 +722,7 @@ To claim the entire Stream Deck + (`800×100`, 4 dials) or Stream Deck + XL (`12
 
 ---
 
-## Plugin-Exclusive Icon Themes & Per-Slot Theme Colors
+## 11. Plugin-Exclusive Icon Themes & Per-Slot Theme Colors
 
 Native Rust plugins can opt into **Plugin-Exclusive Icon Themes** (installed from **Ballista Store → Icons & Wallpapers**) and per-slot **Theme Color** overrides in Ballista's Appearance tab:
 

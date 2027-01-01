@@ -150,6 +150,10 @@ pub struct BridgeActionMeta {
     /// `editable_labels: Some(true)` for a clean icon-only default that users can still label.
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub editable_labels: Option<bool>,
+    /// Whether this action appears in Ballista's right-hand Actions sidebar (default `true`; Ballista v0.6.1+).
+    /// Set `false` for internal folder-only sub-actions created via `open_folder` / `create_folder`.
+    #[serde(default = "default_true")]
+    pub show_in_sidebar: bool,
 }
 
 /// Inbound JSONL commands sent by Ballista over `stdin`.
@@ -266,6 +270,58 @@ impl BridgeTransition {
             duration_ms,
         }
     }
+}
+
+/// Action specification for one key, dial, or Touch Strip slot inside a host-side plugin folder
+/// (`open_folder` / `create_folder`, Ballista v0.6.1+).
+#[allow(dead_code)]
+#[derive(Debug, Deserialize, Serialize, Clone, PartialEq)]
+pub struct BridgeFolderSlotSpec {
+    pub action_id: String,
+    #[serde(default, skip_serializing_if = "String::is_empty")]
+    pub action_name: String,
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub title: Option<String>,
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub show_title: Option<bool>,
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub icon_path: Option<String>,
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub icon_scale: Option<u32>,
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub bg_color: Option<String>,
+    #[serde(default, skip_serializing_if = "HashMap::is_empty")]
+    pub settings: HashMap<String, Value>,
+}
+
+#[allow(dead_code)]
+impl BridgeFolderSlotSpec {
+    pub fn new(action_id: &str, action_name: &str) -> Self {
+        Self {
+            action_id: action_id.to_string(),
+            action_name: action_name.to_string(),
+            title: None,
+            show_title: None,
+            icon_path: None,
+            icon_scale: None,
+            bg_color: None,
+            settings: HashMap::new(),
+        }
+    }
+}
+
+/// Explicit page layout inside a host-side plugin folder (`open_folder` / `create_folder`).
+#[allow(dead_code)]
+#[derive(Debug, Deserialize, Serialize, Clone, Default, PartialEq)]
+pub struct BridgeFolderPageSpec {
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub name: Option<String>,
+    #[serde(default, skip_serializing_if = "HashMap::is_empty")]
+    pub keys: HashMap<String, BridgeFolderSlotSpec>,
+    #[serde(default, skip_serializing_if = "HashMap::is_empty")]
+    pub dials: HashMap<String, BridgeFolderSlotSpec>,
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub touchscreen: Option<BridgeFolderSlotSpec>,
 }
 
 /// Outbound JSONL events emitted by your plugin over `stdout`.
@@ -401,6 +457,56 @@ pub enum BridgeEvent {
         slot: String,
         current_path: String,
         title: String,
+    },
+    /// Open (or live-refresh in place) a transient, plugin-managed dynamic folder on the deck
+    /// owning `slot` with zero `profiles.json` writes and zero restarts (Ballista v0.6.1+).
+    #[serde(rename = "open_folder")]
+    OpenFolder {
+        slot: String,
+        #[serde(skip_serializing_if = "Option::is_none")]
+        folder_id: Option<String>,
+        folder_name: String,
+        #[serde(default, skip_serializing_if = "is_false")]
+        slide_to_exit: bool,
+        #[serde(default, skip_serializing_if = "Vec::is_empty")]
+        pages: Vec<BridgeFolderPageSpec>,
+        #[serde(default, skip_serializing_if = "Vec::is_empty")]
+        items: Vec<BridgeFolderSlotSpec>,
+        #[serde(default, skip_serializing_if = "HashMap::is_empty")]
+        dials: HashMap<String, BridgeFolderSlotSpec>,
+        #[serde(skip_serializing_if = "Option::is_none")]
+        touchscreen: Option<BridgeFolderSlotSpec>,
+    },
+    /// Close the active transient folder if owned by this plugin (Ballista v0.6.1+).
+    #[serde(rename = "close_folder")]
+    CloseFolder {
+        slot: String,
+        #[serde(skip_serializing_if = "Option::is_none")]
+        folder_id: Option<String>,
+    },
+    /// Permanently convert this plugin's key `slot` into a real, user-editable `ballista.folder`
+    /// populated strictly with this plugin's actions, saved atomically with zero restarts (Ballista v0.6.1+).
+    #[serde(rename = "create_folder")]
+    CreateFolder {
+        slot: String,
+        folder_name: String,
+        #[serde(skip_serializing_if = "Option::is_none")]
+        folder_color: Option<String>,
+        #[serde(skip_serializing_if = "Option::is_none")]
+        icon_path: Option<String>,
+        #[serde(skip_serializing_if = "Option::is_none")]
+        icon_scale: Option<u32>,
+        #[serde(default, skip_serializing_if = "is_false")]
+        slide_to_exit: bool,
+        open_immediately: bool,
+        #[serde(default, skip_serializing_if = "Vec::is_empty")]
+        pages: Vec<BridgeFolderPageSpec>,
+        #[serde(default, skip_serializing_if = "Vec::is_empty")]
+        items: Vec<BridgeFolderSlotSpec>,
+        #[serde(default, skip_serializing_if = "HashMap::is_empty")]
+        dials: HashMap<String, BridgeFolderSlotSpec>,
+        #[serde(skip_serializing_if = "Option::is_none")]
+        touchscreen: Option<BridgeFolderSlotSpec>,
     },
 }
 
@@ -694,6 +800,87 @@ impl HostEmitter {
             slot: slot.to_string(),
             current_path: current_path.to_string(),
             title: title.to_string(),
+        });
+    }
+
+    /// Open (or live-refresh in place) a transient dynamic folder using auto-paginated flat `items`
+    /// and optional Page 1 `dials` (ideal for Home Assistant rooms, playlists, or live device lists).
+    pub fn open_folder_items(
+        &self,
+        slot: &str,
+        folder_id: Option<&str>,
+        folder_name: &str,
+        items: Vec<BridgeFolderSlotSpec>,
+        dials: HashMap<String, BridgeFolderSlotSpec>,
+        slide_to_exit: bool,
+    ) {
+        self.emit(&BridgeEvent::OpenFolder {
+            slot: slot.to_string(),
+            folder_id: folder_id.map(str::to_string),
+            folder_name: folder_name.to_string(),
+            slide_to_exit,
+            pages: Vec::new(),
+            items,
+            dials,
+            touchscreen: None,
+        });
+    }
+
+    /// Open (or live-refresh in place) a transient dynamic folder using explicit per-page slot layouts.
+    pub fn open_folder_pages(
+        &self,
+        slot: &str,
+        folder_id: Option<&str>,
+        folder_name: &str,
+        pages: Vec<BridgeFolderPageSpec>,
+        slide_to_exit: bool,
+    ) {
+        self.emit(&BridgeEvent::OpenFolder {
+            slot: slot.to_string(),
+            folder_id: folder_id.map(str::to_string),
+            folder_name: folder_name.to_string(),
+            slide_to_exit,
+            pages,
+            items: Vec::new(),
+            dials: HashMap::new(),
+            touchscreen: None,
+        });
+    }
+
+    /// Close the active transient folder owned by this plugin.
+    pub fn close_folder(&self, slot: &str, folder_id: Option<&str>) {
+        self.emit(&BridgeEvent::CloseFolder {
+            slot: slot.to_string(),
+            folder_id: folder_id.map(str::to_string),
+        });
+    }
+
+    /// Permanently convert this plugin's key `slot` into a real, editable `ballista.folder`
+    /// using explicit per-page layouts, saved atomically with zero restarts.
+    #[allow(clippy::too_many_arguments)]
+    pub fn create_folder_pages(
+        &self,
+        slot: &str,
+        folder_name: &str,
+        folder_color: Option<&str>,
+        icon_path: Option<&str>,
+        icon_scale: Option<u32>,
+        pages: Vec<BridgeFolderPageSpec>,
+        slide_to_exit: bool,
+        open_immediately: bool,
+    ) {
+        self.emit(&BridgeEvent::CreateFolder {
+            slot: slot.to_string(),
+            folder_name: folder_name.to_string(),
+            folder_color: folder_color.map(str::to_string),
+            icon_path: icon_path.map(str::to_string),
+            icon_scale,
+            slide_to_exit,
+            open_immediately,
+            pages,
+            items: Vec::new(),
+            dials: HashMap::new(),
+            touchscreen: None,
         });
     }
 }
