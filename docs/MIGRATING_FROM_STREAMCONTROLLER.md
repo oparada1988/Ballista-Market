@@ -13,7 +13,7 @@ However, migrating to a **Native Ballista Rust Plugin** (`"runtime": "ballista"`
 > **Production Native References:**
 > - **[Music Assistant (`MASS`)](https://github.com/oparada1988/MASS)** — migrated directly from a Python StreamController plugin to pure Rust (WebSockets, live artwork, `200×100` dial cards).
 > - **[OBS Studio (`OBS-Ballista`)](https://github.com/oparada1988/OBS-Ballista)** — real-time 20–30 FPS `SetFrame` audio VU meters, 2-state keys, and rotary mixers.
-> - **[Discord for Ballista (`DiscordSC`)](https://github.com/oparada1988/DiscordSC/tree/DiscordSC-Ballista)** — multi-state toggle keys (`SetMedia` + `SetState`) and live accent syncing (`theme_changed`).
+> - **[Discord for Ballista (`Discord-Ballista`)](https://github.com/oparada1988/Discord-Ballista)** — multi-state toggle keys (`SetMedia` + `SetState`) and live accent syncing (`theme_changed`).
 > - **[Ballista Weather](https://github.com/oparada1988/Ballista-Weather)** — vector dial cards and interactive forecast scrubbers.
 >
 > **Starter Template:** Copy [`templates/native-rust-plugin/`](../templates/native-rust-plugin) to scaffold your new Rust repo in seconds.

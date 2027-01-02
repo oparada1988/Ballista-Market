@@ -9,7 +9,7 @@ Thank you for sharing your plugin with the **[Ballista](https://github.com/opara
 - **[Migrating from StreamController (`docs/MIGRATING_FROM_STREAMCONTROLLER.md`)](./docs/MIGRATING_FROM_STREAMCONTROLLER.md)** — port an existing Python StreamController plugin to a Native Ballista Rust binary.
 - **[Native Rust Plugin Starter (`templates/native-rust-plugin/`)](./templates/native-rust-plugin)** — ready-to-build template with JSONL IPC, packaging script, and GitHub Release workflow.
 - **[Market Entry Template (`templates/plugin-entry.json`)](./templates/plugin-entry.json)** — copy into `plugins/<your_plugin_id>/plugin.json`.
-- **Production Native References:** **[Music Assistant (`MASS`)](https://github.com/oparada1988/MASS)**, **[OBS Studio (`OBS-Ballista`)](https://github.com/oparada1988/OBS-Ballista)**, **[Ballista Weather](https://github.com/oparada1988/Ballista-Weather)**, and **[Discord for Ballista (`DiscordSC`)](https://github.com/oparada1988/DiscordSC/tree/DiscordSC-Ballista)**.
+- **Production Native References:** **[Music Assistant (`MASS`)](https://github.com/oparada1988/MASS)**, **[OBS Studio (`OBS-Ballista`)](https://github.com/oparada1988/OBS-Ballista)**, **[Ballista Weather](https://github.com/oparada1988/Ballista-Weather)**, and **[Discord for Ballista (`Discord-Ballista`)](https://github.com/oparada1988/Discord-Ballista)**.
 
 ## Submission Rules
 

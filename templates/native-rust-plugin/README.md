@@ -8,7 +8,7 @@ A minimal, zero-bloat starter template for building **Native Ballista Plugins** 
 > - **[Music Assistant (`MASS`)](https://github.com/oparada1988/MASS)** — async WebSockets, album artwork caching, `200×100` Stream Deck + dial cards, and touchscreen skip zones.
 > - **[OBS Studio (`OBS-Ballista`)](https://github.com/oparada1988/OBS-Ballista)** — 20–30 FPS zero-disk `SetFrame` audio VU meters, scene/source controls, and Stream Deck + dial mixers.
 > - **[Ballista Weather](https://github.com/oparada1988/Ballista-Weather)** — live vector weather cards, 24-hour forecast scrubbing dials, and AQI/UV/radar gauges.
-> - **[Discord for Ballista (`DiscordSC`)](https://github.com/oparada1988/DiscordSC/tree/DiscordSC-Ballista)** — multi-state toggle keys (`SetMedia` + `SetState`), voice channel telemetry, and live accent adaptation (`theme_changed`).
+> - **[Discord for Ballista (`Discord-Ballista`)](https://github.com/oparada1988/Discord-Ballista)** — multi-state toggle keys (`SetMedia` + `SetState`), voice channel telemetry, and live accent adaptation (`theme_changed`).
 
 ---
 

@@ -6,7 +6,7 @@ Build fast, zero-dependency, crash-isolated plugins for **[Ballista](https://git
 >
 > **Production Native Reference Plugins:**
 > - **[OBS Studio (`OBS-Ballista`)](https://github.com/oparada1988/OBS-Ballista)** — 20–30 FPS `SetFrame` audio VU meters, 2-state keys with custom icon protection, scene/source controls, and rotary dial mixers.
-> - **[Discord for Ballista (`DiscordSC`)](https://github.com/oparada1988/DiscordSC/tree/DiscordSC-Ballista)** — 2-state toggle keys (`SetMedia` + `SetState`), one-shot animations, call mixer dials, and live accent syncing (`theme_changed`).
+> - **[Discord for Ballista (`Discord-Ballista`)](https://github.com/oparada1988/Discord-Ballista)** — 2-state toggle keys (`SetMedia` + `SetState`), one-shot animations, call mixer dials, and live accent syncing (`theme_changed`).
 > - **[Music Assistant (`MASS`)](https://github.com/oparada1988/MASS)** — async WebSockets, cached album artwork, `200×100` dial cards, and touchscreen tap zones.
 > - **[Ballista Weather](https://github.com/oparada1988/Ballista-Weather)** — anti-aliased vector weather cards, 3D stack (`shuffle_*`) key transitions, horizontal `carousel_*` forecast dials, `device_sleep`-aware auto-scroll tours, and AQI/UV gauges.
 >
